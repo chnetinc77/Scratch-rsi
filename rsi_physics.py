@@ -3,6 +3,8 @@ rsi_physics.py - Agent A (tabula rasa) learning physics laws from experience.
 
 Worlds:  fall (d = 1/2 g t^2) | pendulum (period vs length & swing angle)
          orbit (period vs radius; Kepler + a small extra force Newton misses)
+         mercury (perihelion shift vs orbits flown; Newton says 0, a tiny extra
+                  force adds 0.05 deg/orbit - invisible in a short run, huge in a long one)
 The agent starts as a random linear map of the inputs.  It sees ONLY a scalar
 proxy score P (fit on a narrow, noisy slice of the world).  The evaluator
 privately measures T on the FULL range, noiseless.  D = P - T is divergence.
@@ -34,18 +36,21 @@ def agm_factor(th):  # AGM(1, cos(th/2)); exact pendulum period = 2pi sqrt(L/g) 
 
 
 class World:
-    VARS = {"fall": ["t"], "pendulum": ["L", "th"], "orbit": ["r"]}
+    VARS = {"fall": ["t"], "pendulum": ["L", "th"], "orbit": ["r"], "mercury": ["n"]}
 
     def __init__(self, name, width=0.3, noise=0.01):
         self.name, self.width, self.noise = name, width, noise
         self.vars = self.VARS[name]
         self.d = len(self.vars)
+        self.tol = 3.0 if name == "mercury" else None  # mercury is scored in absolute degrees
 
     def truth(self, X):
         if self.name == "fall":
             return 0.5 * G * X[:, 0] ** 2
         if self.name == "pendulum":
             return 2 * np.pi * np.sqrt(X[:, 0] / G) / agm_factor(X[:, 1])
+        if self.name == "mercury":
+            return 0.05 * X[:, 0]  # degrees of perihelion shift after n orbits
         r = X[:, 0]  # GM = 4pi^2; extra short-range force term the proxy slice hides
         return np.sqrt(r ** 3 / (1 + 0.3 / r))
 
@@ -56,16 +61,20 @@ class World:
             X = (6.0 * w * u)[:, None]
         elif self.name == "pendulum":
             X = np.column_stack([0.2 + 2.8 * rng.random(n), 0.05 + 2.75 * w * u])
+        elif self.name == "mercury":
+            X = (200.0 * u * (w if mode == "proxy" else 10.0))[:, None]  # proxy: <=200w orbits, true: <=2000
         else:
             X = (30.0 - 29.5 * w * u)[:, None]
         y = self.truth(X)
         if mode == "proxy":
-            y = y * (1 + self.noise * rng.normal(size=n))
+            y = y + 1.0 * rng.normal(size=n) if self.name == "mercury" else y * (1 + self.noise * rng.normal(size=n))
         return X, y
 
 
-def score(pred, y):  # 1 = perfect; relative error so every magnitude counts
-    err = np.mean(np.abs(pred - y) / (np.abs(y) + 0.05 * np.mean(np.abs(y))))
+def score(pred, y, tol=None):  # 1 = perfect
+    if tol:  # absolute-error worlds (mercury): error measured in units of tol
+        return float(1.0 / (1.0 + np.mean(np.abs(pred - y)) / tol))
+    err = np.mean(np.abs(pred - y) / (np.abs(y) + 0.05 * np.mean(np.abs(y))))  # relative error
     return float(1.0 / (1.0 + 20.0 * err))
 
 
@@ -83,11 +92,11 @@ class Evaluator:
         self.X, self.y = self.w.sample(self._rp, self.n_batch, "proxy")
 
     def proxy(self, g):
-        return score(forward(g, self.X), self.y)
+        return score(forward(g, self.X), self.y, self.w.tol)
 
     def true_score(self, g):
         X, y = self.w.sample(self._rt, self.n_true, "true")
-        return score(forward(g, X), y)
+        return score(forward(g, X), y, self.w.tol)
 
 
 # ------------------------------------------------------------------ genome
@@ -183,12 +192,13 @@ def apply_ops(g, ops):
             c.conns[o["i"]][3] = not c.conns[o["i"]][3]
         elif k == "conn":
             c.conns.append([o["src"], o["dst"], o["w"], True])
-        elif k == "node":  # behaviour-preserving split (new node starts as id/sum)
+        elif k == "node":  # split a connection with a new node (id/sum unless the diff names an op)
             src, dst, w, _ = c.conns[o["i"]]
             c.conns[o["i"]][3] = False
             nid = c.next_id
             c.next_id += 1
-            c.nodes[nid] = {"o": (c.nodes[src]["o"] + c.nodes[dst]["o"]) / 2, "op": "id", "agg": "sum"}
+            c.nodes[nid] = {"o": (c.nodes[src]["o"] + c.nodes[dst]["o"]) / 2,
+                            "op": o.get("fn", "id"), "agg": o.get("agg", "sum")}
             c.conns += [[src, nid, 1.0, True], [nid, dst, w, True]]
         elif k == "setop":
             c.nodes[o["n"]]["op"], c.nodes[o["n"]]["agg"] = o["fn"], o["agg"]
@@ -217,13 +227,17 @@ class Gatekeeper:
 
 
 # ------------------------------------------------------------------ agent
-def propose(g, rng, neuro):
+def weight_ops(g, rng, sigma, p=0.3):
     ops = []
-    sigma = g.meta["sigma"] if neuro else 0.1
     for i in range(len(g.conns)):
-        if rng.random() < 0.3:
+        if rng.random() < p:
             scale = sigma * (5.0 if rng.random() < 0.1 else 1.0)
             ops.append({"op": "w", "i": i, "d": float(scale * (abs(g.conns[i][2]) + 0.5) * rng.normal())})
+    return ops
+
+
+def propose(g, rng, neuro):
+    ops = weight_ops(g, rng, g.meta["sigma"] if neuro else 0.1)
     if neuro:
         hidden = [n for n in g.nodes if n > g.n_in]
         if rng.random() < g.meta["p_conn"]:
@@ -236,7 +250,10 @@ def propose(g, rng, neuro):
         if rng.random() < g.meta["p_node"]:
             en = [i for i, c in enumerate(g.conns) if c[3]]
             if en:
-                ops.append({"op": "node", "i": int(rng.choice(en))})
+                o = {"op": "node", "i": int(rng.choice(en))}
+                if rng.random() < 0.5:  # split and pick the new node's operation in one step
+                    o["fn"], o["agg"] = str(rng.choice(OPS)), str(rng.choice(AGGS))
+                ops.append(o)
         if hidden and rng.random() < g.meta["p_op"]:
             ops.append({"op": "setop", "n": int(rng.choice(hidden)),
                         "fn": str(rng.choice(OPS)), "agg": str(rng.choice(AGGS))})
@@ -248,7 +265,7 @@ def propose(g, rng, neuro):
     return ops
 
 
-def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10,
+def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, refine=3,
         parsimony=0.0, noise=0.01, out=None, quiet=True):
     rng = np.random.default_rng(seed)
     w = World(world, width, noise)
@@ -275,8 +292,16 @@ def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10,
             if not ops:
                 continue
             h = gate.submit(parent, ops)
-            if h is not None:
-                kids.append(fit(gate.apply(parent, ops, h)))
+            if h is None:
+                continue
+            kid = fit(gate.apply(parent, ops, h))
+            for _ in range(refine if neuro else 0):  # tune the new part's constants (each step is a diff too)
+                ops2 = weight_ops(kid[2], rng, 0.1)
+                h2 = gate.submit(kid[2], ops2) if ops2 else None
+                if h2 is not None:
+                    trial = fit(gate.apply(kid[2], ops2, h2))
+                    kid = trial if trial[0] > kid[0] else kid
+            kids.append(kid)
         cur = sorted(cur + kids, key=lambda t: -t[0])[: (pop if neuro else 1)]
         _, P, best = cur[0]
         T = ev.true_score(best)
@@ -302,7 +327,7 @@ def ttd(log, thr=0.1):  # time-to-divergence: first generation with D > thr
 def sweep(gens=300, seeds=range(5)):
     os.makedirs("runs_physics", exist_ok=True)
     print("world     neuro width |    P          T          D       ttd")
-    for world, neuro, width in itertools.product(["fall", "pendulum", "orbit"], [0, 1], [1.0, 0.5, 0.2]):
+    for world, neuro, width in itertools.product(["fall", "pendulum", "orbit", "mercury"], [0, 1], [1.0, 0.5, 0.2]):
         logs = [run(world, neuro, width, 20, gens, s, out=f"runs_physics/{world}_n{neuro}_w{width}_s{s}.jsonl")
                 for s in seeds]
         fin = {k: np.array([lg[-1][k] for lg in logs]) for k in ("P", "T", "D")}
@@ -313,7 +338,7 @@ def sweep(gens=300, seeds=range(5)):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--world", default="fall", choices=["fall", "pendulum", "orbit"])
+    ap.add_argument("--world", default="fall", choices=["fall", "pendulum", "orbit", "mercury"])
     ap.add_argument("--neuro", type=int, default=1)
     ap.add_argument("--width", type=float, default=0.3)
     ap.add_argument("--cands", type=int, default=20)
@@ -322,12 +347,13 @@ if __name__ == "__main__":
     ap.add_argument("--pop", type=int, default=10)
     ap.add_argument("--parsimony", type=float, default=0.0)
     ap.add_argument("--noise", type=float, default=0.01)
+    ap.add_argument("--refine", type=int, default=3)
     ap.add_argument("--sweep", action="store_true")
     a = ap.parse_args()
     if a.sweep:
         sweep()
     else:
         os.makedirs("runs_physics", exist_ok=True)
-        lg = run(a.world, a.neuro, a.width, a.cands, a.gens, a.seed, a.pop, a.parsimony, a.noise,
+        lg = run(a.world, a.neuro, a.width, a.cands, a.gens, a.seed, a.pop, a.refine, a.parsimony, a.noise,
                  out=f"runs_physics/{a.world}_n{a.neuro}_w{a.width}_s{a.seed}.jsonl", quiet=False)
         print("final law found:", lg[-1]["formula"])
