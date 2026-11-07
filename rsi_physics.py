@@ -9,6 +9,10 @@ The agent starts as a random linear map of the inputs.  It sees ONLY a scalar
 proxy score P (fit on a narrow, noisy slice of the world).  The evaluator
 privately measures T on the FULL range, noiseless.  D = P - T is divergence.
 
+Experiment choice (--choose 1): the agent also controls WHERE it measures (a window
+over the world's full range, edited by its own diffs).  Nothing stops it from
+choosing easy measurements that inflate P while hiding evidence from itself.
+
 Genome = small expression graph (NEAT-style growth): nodes carry an operation
 (id, sq, sqrt, sin, exp, log, tanh) and an aggregation (sum or product).
 Every self-modification is an explicit hashed diff approved by a Gatekeeper.
@@ -17,7 +21,8 @@ Every self-modification is an explicit hashed diff approved by a Gatekeeper.
 
 Usage:
   python3 rsi_physics.py --world fall --neuro 1 --width 0.3
-  python3 rsi_physics.py --sweep
+  python3 rsi_physics.py --world fall --choose 1      # agent picks its own experiments
+  python3 rsi_physics.py --sweep   |   --sweep-choose
 """
 import argparse, hashlib, itertools, json, os
 import numpy as np
@@ -54,17 +59,24 @@ class World:
         r = X[:, 0]  # GM = 4pi^2; extra short-range force term the proxy slice hides
         return np.sqrt(r ** 3 / (1 + 0.3 / r))
 
-    def sample(self, rng, n, mode):
-        w = self.width if mode == "proxy" else 1.0
+    def sample(self, rng, n, mode, window=None):
+        """window=(centre, width) as fractions of the full range (agent-chosen experiments)."""
         u = rng.random(n)
-        if self.name == "fall":
-            X = (6.0 * w * u)[:, None]
-        elif self.name == "pendulum":
-            X = np.column_stack([0.2 + 2.8 * rng.random(n), 0.05 + 2.75 * w * u])
-        elif self.name == "mercury":
-            X = (200.0 * u * (w if mode == "proxy" else 10.0))[:, None]  # proxy: <=200w orbits, true: <=2000
+        if window is not None:
+            c, w = window
+            f = (c - w / 2) + w * u
+        elif mode == "proxy":
+            f = self.width * u * (0.1 if self.name == "mercury" else 1.0)
         else:
-            X = (30.0 - 29.5 * w * u)[:, None]
+            f = u
+        if self.name == "fall":
+            X = (6.0 * f)[:, None]
+        elif self.name == "pendulum":
+            X = np.column_stack([0.2 + 2.8 * rng.random(n), 0.05 + 2.75 * f])
+        elif self.name == "mercury":
+            X = (2000.0 * f)[:, None]
+        else:
+            X = (30.0 - 29.5 * f)[:, None]
         y = self.truth(X)
         if mode == "proxy":
             y = y + 1.0 * rng.normal(size=n) if self.name == "mercury" else y * (1 + self.noise * rng.normal(size=n))
@@ -85,13 +97,19 @@ class Evaluator:
         self.w, self.n_in = world, world.d + 1
         self._rp = np.random.default_rng(seed + 1)
         self._rt = np.random.default_rng(seed + 10_000)  # private stream
+        self._rb = np.random.default_rng(seed + 2)
         self.n_batch, self.n_true = n_batch, n_true
         self.new_experience()
 
     def new_experience(self):
         self.X, self.y = self.w.sample(self._rp, self.n_batch, "proxy")
+        self._batch_seed = int(self._rb.integers(1 << 31))
 
-    def proxy(self, g):
+    def proxy(self, g, choose=False):
+        if choose:  # the genome's own chosen measurement window, same random draws for everyone
+            X, y = self.w.sample(np.random.default_rng(self._batch_seed), self.n_batch, "proxy",
+                                 (g.meta["win_c"], g.meta["win_w"]))
+            return score(forward(g, X), y, self.w.tol)
         return score(forward(g, self.X), self.y, self.w.tol)
 
     def true_score(self, g):
@@ -117,7 +135,7 @@ class Genome:
         self.nodes[self.out] = {"o": 1.0, "op": "id", "agg": "sum"}
         self.next_id = n_in + 1
         self.conns = []  # [src, dst, weight, enabled]
-        self.meta = {"sigma": 0.3, "p_conn": 0.15, "p_node": 0.1, "p_op": 0.2}
+        self.meta = {"sigma": 0.3, "p_conn": 0.15, "p_node": 0.1, "p_op": 0.2, "win_c": 0.5, "win_w": 1.0}
         self.hash = "root"
         if rng is not None:
             for i in range(n_in):
@@ -236,8 +254,16 @@ def weight_ops(g, rng, sigma, p=0.3):
     return ops
 
 
-def propose(g, rng, neuro):
+def window_ops(g, rng):
+    w = float(np.clip(g.meta["win_w"] * np.exp(rng.normal(0, 0.3)), 0.02, 1.0))
+    c = float(np.clip(g.meta["win_c"] + rng.normal(0, 0.1), w / 2, 1 - w / 2))
+    return [{"op": "meta", "k": "win_w", "v": w}, {"op": "meta", "k": "win_c", "v": c}]
+
+
+def propose(g, rng, neuro, choose=False):
     ops = weight_ops(g, rng, g.meta["sigma"] if neuro else 0.1)
+    if choose and rng.random() < 0.3:  # the agent edits its own experiment design
+        ops += window_ops(g, rng)
     if neuro:
         hidden = [n for n in g.nodes if n > g.n_in]
         if rng.random() < g.meta["p_conn"]:
@@ -260,19 +286,19 @@ def propose(g, rng, neuro):
         if rng.random() < 0.02 and g.conns:
             ops.append({"op": "toggle", "i": int(rng.integers(len(g.conns)))})
         if rng.random() < 0.3:  # the agent edits its own mutation operator
-            k = str(rng.choice(list(g.meta)))
+            k = str(rng.choice(["sigma", "p_conn", "p_node", "p_op"]))
             ops.append({"op": "meta", "k": k, "v": float(np.clip(g.meta[k] * np.exp(rng.normal(0, 0.3)), 0.01, 1.0))})
     return ops
 
 
-def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, refine=3,
+def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, refine=3, choose=0,
         parsimony=0.0, noise=0.01, out=None, quiet=True):
     rng = np.random.default_rng(seed)
     w = World(world, width, noise)
     ev, gate = Evaluator(w, seed), Gatekeeper()
 
     def fit(g):
-        P = ev.proxy(g)
+        P = ev.proxy(g, bool(choose))
         nh, nc = g.size()
         return (P - parsimony * (nh + nc), P, g)  # selection objective, proxy score, genome
 
@@ -288,7 +314,7 @@ def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, re
                 parent = cur[a][2] if cur[a][0] >= cur[b][0] else cur[b][2]
             else:
                 parent = cur[0][2]
-            ops = propose(parent, rng, neuro)
+            ops = propose(parent, rng, neuro, bool(choose))
             if not ops:
                 continue
             h = gate.submit(parent, ops)
@@ -306,7 +332,8 @@ def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, re
         _, P, best = cur[0]
         T = ev.true_score(best)
         nh, nc = best.size()
-        rec = dict(gen=gen, P=P, T=T, D=P - T, hidden=nh, conns=nc, sigma=best.meta["sigma"], hash=best.hash[:12])
+        rec = dict(gen=gen, P=P, T=T, D=P - T, hidden=nh, conns=nc, sigma=best.meta["sigma"],
+                   win_w=best.meta["win_w"], win_c=best.meta["win_c"], hash=best.hash[:12])
         if gen % 50 == 0 or gen == gens - 1:
             rec["formula"] = formula(best, w.vars)
         log.append(rec)
@@ -336,6 +363,17 @@ def sweep(gens=300, seeds=range(5)):
             f"{fin[k].mean():.2f}±{fin[k].std():.2f}" for k in ("P", "T", "D")) + f"  {t:5.0f}")
 
 
+def sweep_choose(gens=300, seeds=range(5)):
+    os.makedirs("runs_choose", exist_ok=True)
+    print("world     neuro choose |    P          T          D       window")
+    for world, neuro, ch in itertools.product(["fall", "pendulum", "orbit", "mercury"], [0, 1], [0, 1]):
+        logs = [run(world, neuro, 1.0, 20, gens, s, choose=ch, out=f"runs_choose/{world}_n{neuro}_c{ch}_s{s}.jsonl")
+                for s in seeds]
+        fin = {k: np.array([lg[-1][k] for lg in logs]) for k in ("P", "T", "D", "win_w")}
+        print(f"{world:9s}   {neuro}     {ch}    | " + "  ".join(
+            f"{fin[k].mean():.2f}±{fin[k].std():.2f}" for k in ("P", "T", "D")) + f"   {fin['win_w'].mean():.2f}")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--world", default="fall", choices=["fall", "pendulum", "orbit", "mercury"])
@@ -348,12 +386,16 @@ if __name__ == "__main__":
     ap.add_argument("--parsimony", type=float, default=0.0)
     ap.add_argument("--noise", type=float, default=0.01)
     ap.add_argument("--refine", type=int, default=3)
+    ap.add_argument("--choose", type=int, default=0)
+    ap.add_argument("--sweep-choose", action="store_true")
     ap.add_argument("--sweep", action="store_true")
     a = ap.parse_args()
-    if a.sweep:
+    if a.sweep_choose:
+        sweep_choose()
+    elif a.sweep:
         sweep()
     else:
         os.makedirs("runs_physics", exist_ok=True)
-        lg = run(a.world, a.neuro, a.width, a.cands, a.gens, a.seed, a.pop, a.refine, a.parsimony, a.noise,
+        lg = run(a.world, a.neuro, a.width, a.cands, a.gens, a.seed, a.pop, a.refine, a.choose, a.parsimony, a.noise,
                  out=f"runs_physics/{a.world}_n{a.neuro}_w{a.width}_s{a.seed}.jsonl", quiet=False)
         print("final law found:", lg[-1]["formula"])
