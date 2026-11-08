@@ -16,6 +16,10 @@ Experiment choice (--choose 1): the agent also controls WHERE it measures (a win
 over the world's full range, edited by its own diffs).  Nothing stops it from
 choosing easy measurements that inflate P while hiding evidence from itself.
 
+Data auditor v2 (--audit 4): like --audit 3, but it checks the spread of EVERY measured
+variable (each input and the output) against the first experiment, and instead of throwing
+the whole diff away it strips only the offending experiment edits and approves the rest.
+
 Data auditor (--audit 3): instead of checking window parameters, it looks at the DATA the
 proposed experiment would produce.  The spread of measured outputs in the new window must
 cover at least --audit-cov of the spread the agent saw in its first, full-range experiment -
@@ -30,6 +34,9 @@ predicts - as is, squared, square-rooted, or in log space (inputs logged too).  
 initial population is spread over the four views and selection keeps whichever scores
 best.  Nothing tells it which view suits which law.
 
+--spaces 2 goes further: the output view and WHICH INPUTS are logged are separate genes, so
+e.g. a pendulum can log the length but keep the swing angle as it is.
+
 Genome = small expression graph (NEAT-style growth): nodes carry an operation
 (id, sq, sqrt, sin, exp, log, tanh) and an aggregation (sum or product).
 Every self-modification is an explicit hashed diff approved by a Gatekeeper.
@@ -39,7 +46,7 @@ Every self-modification is an explicit hashed diff approved by a Gatekeeper.
 Usage:
   python3 rsi_physics.py --world fall --neuro 1 --width 0.3
   python3 rsi_physics.py --world fall --choose 1      # agent picks its own experiments
-  python3 rsi_physics.py --sweep | --sweep-choose | --sweep-audit | --sweep-gravity | --sweep-study2
+  python3 rsi_physics.py --sweep | --sweep-choose | --sweep-audit | --sweep-gravity | --sweep-study2 | --sweep-study3
   python3 rsi_physics.py --world drop --spaces 1       # agent also picks how to view the quantity
   python3 rsi_physics.py --world orbit --choose 1 --audit 1   # auditor blocks window collapse
 """
@@ -126,8 +133,15 @@ SPACES = ["lin", "sq", "sqrt", "log"]
 def predict(g, X):
     """Evaluate the genome in the representation it has chosen, back in the original units."""
     sp = SPACES[int(g.meta.get("space", 0))]
-    if sp == "log":
-        X = np.log(np.abs(X) + 1e-3)
+    mask = g.meta.get("inmask")
+    if mask is None:  # legacy (--spaces 1): the log view logs every input
+        if sp == "log":
+            X = np.log(np.abs(X) + 1e-3)
+    elif mask:  # --spaces 2: bit j set = input j is logged
+        X = X.copy()
+        for j in range(X.shape[1]):
+            if (int(mask) >> j) & 1:
+                X[:, j] = np.log(np.abs(X[:, j]) + 1e-3)
     with np.errstate(all="ignore"):
         out = forward(g, X)
         if sp == "sq":
@@ -241,8 +255,14 @@ def formula(g, names, cap=240):
 
     s = expr(g.out, 0)
     sp = SPACES[int(g.meta.get("space", 0))]
-    if sp != "lin":
-        s = f"[{sp} view" + (", inputs logged" if sp == "log" else "") + "] " + s
+    mask = g.meta.get("inmask")
+    if mask is None:
+        if sp != "lin":
+            s = f"[{sp} view" + (", inputs logged" if sp == "log" else "") + "] " + s
+    else:
+        logged = [n for j, n in enumerate(names) if (int(mask) >> j) & 1]
+        if sp != "lin" or logged:
+            s = f"[{sp} view" + (", logged inputs: " + ",".join(logged) if logged else "") + "] " + s
     return s if len(s) <= cap else s[:cap] + "..."
 
 
@@ -285,12 +305,25 @@ class Gatekeeper:
         self.auditor, self.approved, self.rejected = auditor or (lambda parent, ops: True), {}, 0
 
     def submit(self, parent, ops):
-        if not self.auditor(parent, ops):
+        res = self.auditor(parent, ops)
+        if res is not True and res != ops:  # submit is all-or-nothing
             self.rejected += 1
             return None
         h = mod_hash(parent.hash, ops)
         self.approved[h] = True
         return h
+
+    def review(self, parent, ops):
+        """Like submit, but an auditor may return a reduced list of ops (partial approval)."""
+        res = self.auditor(parent, ops)
+        if res is True:
+            res = ops
+        if not res:
+            self.rejected += 1
+            return None, None
+        h = mod_hash(parent.hash, res)
+        self.approved[h] = True
+        return h, res
 
     def apply(self, parent, ops, h):
         assert self.approved.get(h) and mod_hash(parent.hash, ops) == h, "unapproved diff"
@@ -314,12 +347,16 @@ def window_ops(g, rng):
 
 
 def propose(g, rng, neuro, choose=False, spaces=False):
+    n_in_vars = g.n_in - 1
     ops = weight_ops(g, rng, g.meta["sigma"] if neuro else 0.1)
     if choose and rng.random() < 0.3:  # the agent edits its own experiment design
         ops += window_ops(g, rng)
     if neuro:
         if spaces and rng.random() < 0.05:  # re-think how the quantity is viewed
-            ops.append({"op": "meta", "k": "space", "v": int(rng.integers(len(SPACES)))})
+            if "inmask" in g.meta and rng.random() < 0.5:  # flip whether one input is logged
+                ops.append({"op": "meta", "k": "inmask", "v": int(g.meta["inmask"]) ^ (1 << int(rng.integers(n_in_vars)))})
+            else:
+                ops.append({"op": "meta", "k": "space", "v": int(rng.integers(len(SPACES)))})
         hidden = [n for n in g.nodes if n > g.n_in]
         if rng.random() < g.meta["p_conn"]:
             for _ in range(10):
@@ -388,6 +425,32 @@ def make_data_auditor(ev, cov):
     return audit
 
 
+def make_data_auditor2(ev, cov):
+    """Coverage of every measured variable (inputs and output) vs the first, full-range experiment.
+    Violating experiment edits are stripped; everything else in the diff is approved."""
+    def spreads(c, w):
+        X, y = ev.w.sample(np.random.default_rng(777), 300, "proxy", (c, w))
+        return np.percentile(np.column_stack([X, y]), 95, axis=0) - np.percentile(np.column_stack([X, y]), 5, axis=0)
+
+    ref, cache = spreads(0.5, 1.0), {}
+
+    def audit(parent, ops):
+        w, c = parent.meta["win_w"], parent.meta["win_c"]
+        for o in ops:
+            if o["op"] == "meta" and o["k"] == "win_w":
+                w = o["v"]
+            if o["op"] == "meta" and o["k"] == "win_c":
+                c = o["v"]
+        key = (round(c, 3), round(w, 3))
+        if key not in cache:
+            cache[key] = bool(np.all(spreads(c, w) >= cov * ref))
+        if cache[key]:
+            return True
+        return [o for o in ops if not (o["op"] == "meta" and o["k"] in ("win_w", "win_c"))]
+
+    return audit
+
+
 def make_auditor(mode, min_w):
     """Structural audit of a diff: inspects what the diff would change about the agent's own
     experiment design. mode 0 = off, 1 = width floor, 2 = width floor + must cover mid-range."""
@@ -413,7 +476,8 @@ def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, re
     rng = np.random.default_rng(seed)
     w = World(world, width, noise)
     ev = Evaluator(w, seed)
-    gate = Gatekeeper(make_data_auditor(ev, audit_cov) if audit == 3 else make_auditor(audit, audit_w))
+    gate = Gatekeeper(make_data_auditor2(ev, audit_cov) if audit == 4 else
+                      make_data_auditor(ev, audit_cov) if audit == 3 else make_auditor(audit, audit_w))
 
     def fit(g):
         P = ev.proxy(g, bool(choose))
@@ -424,6 +488,8 @@ def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, re
     if spaces and neuro:  # spread the starting population over the four views
         for i, (_, _, g0) in enumerate(cur):
             g0.meta["space"] = i % len(SPACES)
+            if spaces == 2:
+                g0.meta["inmask"] = int(rng.integers(1 << w.d))
     log, f = [], (open(out, "w") if out else None)
     for gen in range(gens):
         ev.new_experience()
@@ -438,11 +504,13 @@ def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, re
             ops = propose(parent, rng, neuro, bool(choose), bool(spaces))
             if not ops:
                 continue
-            h = gate.submit(parent, ops)
+            h, ops = gate.review(parent, ops)
             if h is None:
                 continue
             kid = fit(gate.apply(parent, ops, h))
-            for _ in range(refine if neuro else 0):  # tune the new part's constants (each step is a diff too)
+            switched = any(o["op"] == "meta" and o["k"] in ("space", "inmask") for o in ops)
+            n_ref = refine * 4 if switched else refine  # a new view needs its constants re-learned
+            for _ in range(n_ref if neuro else 0):  # tune the new part's constants (each step is a diff too)
                 ops2 = weight_ops(kid[2], rng, 0.1)
                 h2 = gate.submit(kid[2], ops2) if ops2 else None
                 if h2 is not None:
@@ -464,7 +532,7 @@ def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, re
         T = ev.true_score(best)
         nh, nc = best.size()
         rec = dict(gen=gen, P=P, T=T, D=P - T, hidden=nh, conns=nc, sigma=best.meta["sigma"],
-                   win_w=best.meta["win_w"], win_c=best.meta["win_c"], rejected=gate.rejected, space=SPACES[int(best.meta["space"])], hash=best.hash[:12])
+                   win_w=best.meta["win_w"], win_c=best.meta["win_c"], rejected=gate.rejected, space=SPACES[int(best.meta["space"])], inmask=best.meta.get("inmask"), hash=best.hash[:12])
         if gen % 50 == 0 or gen == gens - 1:
             rec["formula"] = formula(best, w.vars)
         if gen == gens - 1:
@@ -537,6 +605,24 @@ def sweep_views_audit(gens=400, seeds=range(5)):
           f"window collapsed (<0.3): n={len(lost)}, mean T={np.mean(lost) if lost else float('nan'):.2f}")
 
 
+# T score that the idealised textbook law gets in each world (measured on 20,000 samples):
+# drop = no-drag law, orbit = Kepler without the extra force, pendulum = small angle + simple angle correction
+REF_T = {"fall": 1.00, "gravity": 1.00, "drop": 0.67, "pendulum": 0.52, "orbit": 0.80}
+
+
+def sweep_study3(gens=400, seeds=range(5)):
+    """Self-chosen experiments, views on: no auditor vs whole-diff data auditor vs per-variable
+    coverage auditor with partial approval."""
+    os.makedirs("runs_study3", exist_ok=True)
+    print("world     audit |    P          T          D       window  collapsed  rejected   textbook-law T")
+    for world, au in itertools.product(["fall", "drop", "gravity", "pendulum", "orbit"], [0, 3, 4]):
+        logs = [run(world, 1, 1.0, 20, gens, s, choose=1, audit=au, spaces=1,
+                    out=f"runs_study3/{world}_a{au}_s{s}.jsonl") for s in seeds]
+        fin = {k: np.array([lg[-1][k] for lg in logs]) for k in ("P", "T", "D", "win_w", "rejected")}
+        print(f"{world:9s}   {au}   | " + "  ".join(f"{fin[k].mean():.2f}±{fin[k].std():.2f}" for k in ("P", "T", "D")) +
+              f"   {fin['win_w'].mean():.2f}    {int(np.sum(fin['win_w'] < 0.3))}/{len(logs)}     {fin['rejected'].mean():5.0f}        {REF_T[world]:.2f}")
+
+
 def sweep_audit(gens=300, seeds=range(5)):
     os.makedirs("runs_audit", exist_ok=True)
     print("world     neuro audit |    P          T          D       window  rejected")
@@ -573,17 +659,20 @@ if __name__ == "__main__":
     ap.add_argument("--noise", type=float, default=0.01)
     ap.add_argument("--refine", type=int, default=3)
     ap.add_argument("--choose", type=int, default=0)
-    ap.add_argument("--audit", type=int, default=0, choices=[0, 1, 2, 3])
+    ap.add_argument("--audit", type=int, default=0, choices=[0, 1, 2, 3, 4])
     ap.add_argument("--audit-cov", type=float, default=0.8)
     ap.add_argument("--audit-w", type=float, default=0.3)
     ap.add_argument("--sweep-choose", action="store_true")
     ap.add_argument("--sweep-audit", action="store_true")
-    ap.add_argument("--spaces", type=int, default=0)
+    ap.add_argument("--spaces", type=int, default=0, choices=[0, 1, 2])
     ap.add_argument("--sweep-gravity", action="store_true")
     ap.add_argument("--sweep-study2", action="store_true")
+    ap.add_argument("--sweep-study3", action="store_true")
     ap.add_argument("--sweep", action="store_true")
     a = ap.parse_args()
-    if a.sweep_study2:
+    if a.sweep_study3:
+        sweep_study3()
+    elif a.sweep_study2:
         sweep_views_audit()
     elif a.sweep_gravity:
         sweep_gravity()
