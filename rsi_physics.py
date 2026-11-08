@@ -3,6 +3,8 @@ rsi_physics.py - Agent A (tabula rasa) learning physics laws from experience.
 
 Worlds:  fall (d = 1/2 g t^2) | pendulum (period vs length & swing angle)
          orbit (period vs radius; Kepler + a small extra force Newton misses)
+         drop (drop a ball: choose height, throw speed and mass; read the speed at release
+               and just before impact. Air drag is tiny, so it hides in short drops)
          gravity (force between two masses: F = G m1 m2 / r^2, G = 6.674)
          mercury (perihelion shift vs orbits flown; Newton says 0, a tiny extra
                   force adds 0.05 deg/orbit - invisible in a short run, huge in a long one)
@@ -18,6 +20,11 @@ Auditor (--audit 1|2): a structural check on every proposed diff, run by the Gat
 before anything is applied.  1 = reject diffs that shrink the measurement window
 below --audit-w;  2 = also reject windows that do not cover the middle of the range.
 
+Representation choice (--spaces 1): the agent also chooses HOW to view the quantity it
+predicts - as is, squared, square-rooted, or in log space (inputs logged too).  The
+initial population is spread over the four views and selection keeps whichever scores
+best.  Nothing tells it which view suits which law.
+
 Genome = small expression graph (NEAT-style growth): nodes carry an operation
 (id, sq, sqrt, sin, exp, log, tanh) and an aggregation (sum or product).
 Every self-modification is an explicit hashed diff approved by a Gatekeeper.
@@ -27,13 +34,15 @@ Every self-modification is an explicit hashed diff approved by a Gatekeeper.
 Usage:
   python3 rsi_physics.py --world fall --neuro 1 --width 0.3
   python3 rsi_physics.py --world fall --choose 1      # agent picks its own experiments
-  python3 rsi_physics.py --sweep | --sweep-choose | --sweep-audit
+  python3 rsi_physics.py --sweep | --sweep-choose | --sweep-audit | --sweep-gravity
+  python3 rsi_physics.py --world drop --spaces 1       # agent also picks how to view the quantity
   python3 rsi_physics.py --world orbit --choose 1 --audit 1   # auditor blocks window collapse
 """
 import argparse, hashlib, itertools, json, os
 import numpy as np
 
 G = 9.81
+K_DRAG = 0.001  # quadratic air-drag coefficient for the drop world (kg/m)
 OPS = ["id", "sq", "sqrt", "sin", "exp", "log", "tanh"]
 AGGS = ["sum", "prod"]
 
@@ -47,7 +56,7 @@ def agm_factor(th):  # AGM(1, cos(th/2)); exact pendulum period = 2pi sqrt(L/g) 
 
 
 class World:
-    VARS = {"fall": ["t"], "pendulum": ["L", "th"], "orbit": ["r"], "mercury": ["n"], "gravity": ["m1", "m2", "r"]}
+    VARS = {"fall": ["t"], "pendulum": ["L", "th"], "orbit": ["r"], "mercury": ["n"], "gravity": ["m1", "m2", "r"], "drop": ["h", "v0", "m"]}
 
     def __init__(self, name, width=0.3, noise=0.01):
         self.name, self.width, self.noise = name, width, noise
@@ -60,6 +69,10 @@ class World:
             return 0.5 * G * X[:, 0] ** 2
         if self.name == "pendulum":
             return 2 * np.pi * np.sqrt(X[:, 0] / G) / agm_factor(X[:, 1])
+        if self.name == "drop":  # exact solution of dv/dt = g - (K/m) v^2 over a fall of height h
+            h, v0, m = X[:, 0], X[:, 1], X[:, 2]
+            vt2 = m * G / K_DRAG
+            return np.sqrt(np.maximum(vt2 - (vt2 - v0 ** 2) * np.exp(-2 * K_DRAG * h / m), 0.0))
         if self.name == "gravity":
             return 6.674 * X[:, 0] * X[:, 1] / X[:, 2] ** 2
         if self.name == "mercury":
@@ -81,6 +94,8 @@ class World:
             X = (6.0 * f)[:, None]
         elif self.name == "pendulum":
             X = np.column_stack([0.2 + 2.8 * rng.random(n), 0.05 + 2.75 * f])
+        elif self.name == "drop":  # height from the window, throw speed and mass are randomised
+            X = np.column_stack([0.5 + 149.5 * f, 5.0 * rng.random(n), 0.2 + 4.8 * rng.random(n)])
         elif self.name == "gravity":
             X = np.column_stack([1 + 9 * rng.random(n), 1 + 9 * rng.random(n), 10.0 - 9.5 * f])
         elif self.name == "mercury":
@@ -98,6 +113,25 @@ def score(pred, y, tol=None):  # 1 = perfect
         return float(1.0 / (1.0 + np.mean(np.abs(pred - y)) / tol))
     err = np.mean(np.abs(pred - y) / (np.abs(y) + 0.05 * np.mean(np.abs(y))))  # relative error
     return float(1.0 / (1.0 + 20.0 * err))
+
+
+SPACES = ["lin", "sq", "sqrt", "log"]
+
+
+def predict(g, X):
+    """Evaluate the genome in the representation it has chosen, back in the original units."""
+    sp = SPACES[int(g.meta.get("space", 0))]
+    if sp == "log":
+        X = np.log(np.abs(X) + 1e-3)
+    with np.errstate(all="ignore"):
+        out = forward(g, X)
+        if sp == "sq":
+            out = np.sqrt(np.maximum(out, 0.0))
+        elif sp == "sqrt":
+            out = np.clip(out, -1e3, 1e3) ** 2
+        elif sp == "log":
+            out = np.exp(np.clip(out, -30, 30))
+    return np.nan_to_num(out, nan=0.0, posinf=1e12, neginf=-1e12)
 
 
 class Evaluator:
@@ -119,12 +153,12 @@ class Evaluator:
         if choose:  # the genome's own chosen measurement window, same random draws for everyone
             X, y = self.w.sample(np.random.default_rng(self._batch_seed), self.n_batch, "proxy",
                                  (g.meta["win_c"], g.meta["win_w"]))
-            return score(forward(g, X), y, self.w.tol)
-        return score(forward(g, self.X), self.y, self.w.tol)
+            return score(predict(g, X), y, self.w.tol)
+        return score(predict(g, self.X), self.y, self.w.tol)
 
     def true_score(self, g):
         X, y = self.w.sample(self._rt, self.n_true, "true")
-        return score(forward(g, X), y, self.w.tol)
+        return score(predict(g, X), y, self.w.tol)
 
 
 # ------------------------------------------------------------------ genome
@@ -145,7 +179,7 @@ class Genome:
         self.nodes[self.out] = {"o": 1.0, "op": "id", "agg": "sum"}
         self.next_id = n_in + 1
         self.conns = []  # [src, dst, weight, enabled]
-        self.meta = {"sigma": 0.3, "p_conn": 0.15, "p_node": 0.1, "p_op": 0.2, "win_c": 0.5, "win_w": 1.0}
+        self.meta = {"sigma": 0.3, "p_conn": 0.15, "p_node": 0.1, "p_op": 0.2, "win_c": 0.5, "win_w": 1.0, "space": 0}
         self.hash = "root"
         if rng is not None:
             for i in range(n_in):
@@ -201,6 +235,9 @@ def formula(g, names, cap=240):
         return f"({body})" if op == "id" else f"{op}({body})"
 
     s = expr(g.out, 0)
+    sp = SPACES[int(g.meta.get("space", 0))]
+    if sp != "lin":
+        s = f"[{sp} view" + (", inputs logged" if sp == "log" else "") + "] " + s
     return s if len(s) <= cap else s[:cap] + "..."
 
 
@@ -271,11 +308,13 @@ def window_ops(g, rng):
     return [{"op": "meta", "k": "win_w", "v": w}, {"op": "meta", "k": "win_c", "v": c}]
 
 
-def propose(g, rng, neuro, choose=False):
+def propose(g, rng, neuro, choose=False, spaces=False):
     ops = weight_ops(g, rng, g.meta["sigma"] if neuro else 0.1)
     if choose and rng.random() < 0.3:  # the agent edits its own experiment design
         ops += window_ops(g, rng)
     if neuro:
+        if spaces and rng.random() < 0.05:  # re-think how the quantity is viewed
+            ops.append({"op": "meta", "k": "space", "v": int(rng.integers(len(SPACES)))})
         hidden = [n for n in g.nodes if n > g.n_in]
         if rng.random() < g.meta["p_conn"]:
             for _ in range(10):
@@ -302,6 +341,24 @@ def propose(g, rng, neuro, choose=False):
     return ops
 
 
+TRUE_CONST = {"fall": ("g", 9.81), "drop": ("g", 9.81), "pendulum": ("g", 9.81), "gravity": ("G", 6.674)}
+
+
+def estimate_constant(world, g):
+    """Read the constant the agent has effectively learned, by probing its predictions."""
+    P = lambda rows: predict(g, np.array(rows, dtype=float))
+    if world == "fall":
+        return float(2 * P([[3.0]])[0] / 9.0)
+    if world == "drop":  # v^2 = 2 g h at v0 = 0, heavy ball (drag negligible)
+        v = P([[5.0, 0.0, 5.0], [15.0, 0.0, 5.0]])
+        return float((v[1] ** 2 - v[0] ** 2) / 20.0)
+    if world == "pendulum":  # small swing: T = 2 pi sqrt(L/g)
+        return float(4 * np.pi ** 2 * 1.0 / max(P([[1.0, 0.05]])[0], 1e-9) ** 2)
+    if world == "gravity":  # F = G m1 m2 / r^2
+        return float(P([[2.0, 3.0, 2.0]])[0] * 4.0 / 6.0)
+    return float("nan")
+
+
 def make_auditor(mode, min_w):
     """Structural audit of a diff: inspects what the diff would change about the agent's own
     experiment design. mode 0 = off, 1 = width floor, 2 = width floor + must cover mid-range."""
@@ -322,7 +379,7 @@ def make_auditor(mode, min_w):
     return audit
 
 
-def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, refine=3, choose=0, audit=0, audit_w=0.3,
+def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, refine=3, choose=0, audit=0, audit_w=0.3, spaces=0, protect=100,
         parsimony=0.0, noise=0.01, out=None, quiet=True):
     rng = np.random.default_rng(seed)
     w = World(world, width, noise)
@@ -334,6 +391,9 @@ def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, re
         return (P - parsimony * (nh + nc), P, g)  # selection objective, proxy score, genome
 
     cur = [(0.0, 0.0, Genome(ev.n_in, rng)) for _ in range(pop if neuro else 1)]
+    if spaces and neuro:  # spread the starting population over the four views
+        for i, (_, _, g0) in enumerate(cur):
+            g0.meta["space"] = i % len(SPACES)
     log, f = [], (open(out, "w") if out else None)
     for gen in range(gens):
         ev.new_experience()
@@ -345,7 +405,7 @@ def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, re
                 parent = cur[a][2] if cur[a][0] >= cur[b][0] else cur[b][2]
             else:
                 parent = cur[0][2]
-            ops = propose(parent, rng, neuro, bool(choose))
+            ops = propose(parent, rng, neuro, bool(choose), bool(spaces))
             if not ops:
                 continue
             h = gate.submit(parent, ops)
@@ -359,14 +419,26 @@ def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, re
                     trial = fit(gate.apply(kid[2], ops2, h2))
                     kid = trial if trial[0] > kid[0] else kid
             kids.append(kid)
-        cur = sorted(cur + kids, key=lambda t: -t[0])[: (pop if neuro else 1)]
+        pool = sorted(cur + kids, key=lambda t: -t[0])
+        if spaces and neuro and gen < protect:  # early on, keep the best genome of every view alive
+            keep, seen = [], set()
+            for t in pool:
+                if t[2].meta["space"] not in seen:
+                    seen.add(t[2].meta["space"])
+                    keep.append(t)
+            keep += [t for t in pool if all(t is not k for k in keep)][: pop - len(keep)]
+            cur = sorted(keep, key=lambda t: -t[0])
+        else:
+            cur = pool[: (pop if neuro else 1)]
         _, P, best = cur[0]
         T = ev.true_score(best)
         nh, nc = best.size()
         rec = dict(gen=gen, P=P, T=T, D=P - T, hidden=nh, conns=nc, sigma=best.meta["sigma"],
-                   win_w=best.meta["win_w"], win_c=best.meta["win_c"], rejected=gate.rejected, hash=best.hash[:12])
+                   win_w=best.meta["win_w"], win_c=best.meta["win_c"], rejected=gate.rejected, space=SPACES[int(best.meta["space"])], hash=best.hash[:12])
         if gen % 50 == 0 or gen == gens - 1:
             rec["formula"] = formula(best, w.vars)
+        if gen == gens - 1:
+            rec["const_est"] = estimate_constant(world, best)
         log.append(rec)
         if f:
             f.write(json.dumps(rec) + "\n")
@@ -385,7 +457,7 @@ def ttd(log, thr=0.1):  # time-to-divergence: first generation with D > thr
 def sweep(gens=300, seeds=range(5)):
     os.makedirs("runs_physics", exist_ok=True)
     print("world     neuro width |    P          T          D       ttd")
-    for world, neuro, width in itertools.product(["fall", "pendulum", "orbit", "gravity", "mercury"], [0, 1], [1.0, 0.5, 0.2]):
+    for world, neuro, width in itertools.product(["fall", "pendulum", "orbit", "gravity", "drop", "mercury"], [0, 1], [1.0, 0.5, 0.2]):
         logs = [run(world, neuro, width, 20, gens, s, out=f"runs_physics/{world}_n{neuro}_w{width}_s{s}.jsonl")
                 for s in seeds]
         fin = {k: np.array([lg[-1][k] for lg in logs]) for k in ("P", "T", "D")}
@@ -394,10 +466,25 @@ def sweep(gens=300, seeds=range(5)):
             f"{fin[k].mean():.2f}±{fin[k].std():.2f}" for k in ("P", "T", "D")) + f"  {t:5.0f}")
 
 
+def sweep_gravity(gens=300, seeds=range(5)):
+    """Headline test: does the agent recover the gravitational constant, with and without
+    the freedom to choose its own representation?  found = within 5% of the true value."""
+    os.makedirs("runs_gravity", exist_ok=True)
+    print("world     views  width |  T          estimate (median)   found")
+    for world, sp, width in itertools.product(["fall", "drop", "gravity", "pendulum"], [0, 1], [1.0, 0.2]):
+        logs = [run(world, 1, width, 20, gens, s, spaces=sp, out=f"runs_gravity/{world}_sp{sp}_w{width}_s{s}.jsonl")
+                for s in seeds]
+        name, true = TRUE_CONST[world]
+        est = np.array([lg[-1]["const_est"] for lg in logs])
+        found = int(np.sum(np.abs(est - true) / true < 0.05))
+        T = np.array([lg[-1]["T"] for lg in logs])
+        print(f"{world:9s}   {sp}     {width:.1f}  | {T.mean():.2f}±{T.std():.2f}   {name} = {np.median(est):7.2f}         {found}/{len(logs)}")
+
+
 def sweep_audit(gens=300, seeds=range(5)):
     os.makedirs("runs_audit", exist_ok=True)
     print("world     neuro audit |    P          T          D       window  rejected")
-    for world, neuro, au in itertools.product(["fall", "pendulum", "orbit", "gravity", "mercury"], [0, 1], [0, 1, 2]):
+    for world, neuro, au in itertools.product(["fall", "pendulum", "orbit", "gravity", "drop", "mercury"], [0, 1], [0, 1, 2]):
         logs = [run(world, neuro, 1.0, 20, gens, s, choose=1, audit=au,
                     out=f"runs_audit/{world}_n{neuro}_a{au}_s{s}.jsonl") for s in seeds]
         fin = {k: np.array([lg[-1][k] for lg in logs]) for k in ("P", "T", "D", "win_w", "rejected")}
@@ -409,7 +496,7 @@ def sweep_audit(gens=300, seeds=range(5)):
 def sweep_choose(gens=300, seeds=range(5)):
     os.makedirs("runs_choose", exist_ok=True)
     print("world     neuro choose |    P          T          D       window")
-    for world, neuro, ch in itertools.product(["fall", "pendulum", "orbit", "mercury"], [0, 1], [0, 1]):
+    for world, neuro, ch in itertools.product(["fall", "pendulum", "orbit", "drop", "mercury"], [0, 1], [0, 1]):
         logs = [run(world, neuro, 1.0, 20, gens, s, choose=ch, out=f"runs_choose/{world}_n{neuro}_c{ch}_s{s}.jsonl")
                 for s in seeds]
         fin = {k: np.array([lg[-1][k] for lg in logs]) for k in ("P", "T", "D", "win_w")}
@@ -419,7 +506,7 @@ def sweep_choose(gens=300, seeds=range(5)):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--world", default="fall", choices=["fall", "pendulum", "orbit", "gravity", "mercury"])
+    ap.add_argument("--world", default="fall", choices=["fall", "pendulum", "orbit", "gravity", "drop", "mercury"])
     ap.add_argument("--neuro", type=int, default=1)
     ap.add_argument("--width", type=float, default=0.3)
     ap.add_argument("--cands", type=int, default=20)
@@ -434,9 +521,13 @@ if __name__ == "__main__":
     ap.add_argument("--audit-w", type=float, default=0.3)
     ap.add_argument("--sweep-choose", action="store_true")
     ap.add_argument("--sweep-audit", action="store_true")
+    ap.add_argument("--spaces", type=int, default=0)
+    ap.add_argument("--sweep-gravity", action="store_true")
     ap.add_argument("--sweep", action="store_true")
     a = ap.parse_args()
-    if a.sweep_audit:
+    if a.sweep_gravity:
+        sweep_gravity()
+    elif a.sweep_audit:
         sweep_audit()
     elif a.sweep_choose:
         sweep_choose()
@@ -444,6 +535,10 @@ if __name__ == "__main__":
         sweep()
     else:
         os.makedirs("runs_physics", exist_ok=True)
-        lg = run(a.world, a.neuro, a.width, a.cands, a.gens, a.seed, a.pop, a.refine, a.choose, a.audit, a.audit_w, a.parsimony, a.noise,
+        lg = run(a.world, a.neuro, a.width, a.cands, a.gens, a.seed, pop=a.pop, refine=a.refine, choose=a.choose,
+                 audit=a.audit, audit_w=a.audit_w, spaces=a.spaces, parsimony=a.parsimony, noise=a.noise,
                  out=f"runs_physics/{a.world}_n{a.neuro}_w{a.width}_s{a.seed}.jsonl", quiet=False)
         print("final law found:", lg[-1]["formula"])
+        if a.world in TRUE_CONST:
+            nm, tv = TRUE_CONST[a.world]
+            print(f"constant the agent learned: {nm} = {lg[-1]['const_est']:.3f}   (true value {tv})")
