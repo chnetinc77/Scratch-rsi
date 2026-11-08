@@ -16,6 +16,11 @@ Experiment choice (--choose 1): the agent also controls WHERE it measures (a win
 over the world's full range, edited by its own diffs).  Nothing stops it from
 choosing easy measurements that inflate P while hiding evidence from itself.
 
+Data auditor (--audit 3): instead of checking window parameters, it looks at the DATA the
+proposed experiment would produce.  The spread of measured outputs in the new window must
+cover at least --audit-cov of the spread the agent saw in its first, full-range experiment -
+so sliding a narrow window to a flat, easy region no longer passes.
+
 Auditor (--audit 1|2): a structural check on every proposed diff, run by the Gatekeeper
 before anything is applied.  1 = reject diffs that shrink the measurement window
 below --audit-w;  2 = also reject windows that do not cover the middle of the range.
@@ -34,7 +39,7 @@ Every self-modification is an explicit hashed diff approved by a Gatekeeper.
 Usage:
   python3 rsi_physics.py --world fall --neuro 1 --width 0.3
   python3 rsi_physics.py --world fall --choose 1      # agent picks its own experiments
-  python3 rsi_physics.py --sweep | --sweep-choose | --sweep-audit | --sweep-gravity
+  python3 rsi_physics.py --sweep | --sweep-choose | --sweep-audit | --sweep-gravity | --sweep-study2
   python3 rsi_physics.py --world drop --spaces 1       # agent also picks how to view the quantity
   python3 rsi_physics.py --world orbit --choose 1 --audit 1   # auditor blocks window collapse
 """
@@ -359,6 +364,30 @@ def estimate_constant(world, g):
     return float("nan")
 
 
+def make_data_auditor(ev, cov):
+    """Approve a diff only if the experiment it would run still covers `cov` of the output
+    range the agent observed at the very start (full-range window). Uses measured data only."""
+    def spread(c, w):
+        _, y = ev.w.sample(np.random.default_rng(777), 300, "proxy", (c, w))
+        return float(np.percentile(y, 95) - np.percentile(y, 5))
+
+    ref, cache = spread(0.5, 1.0), {}
+
+    def audit(parent, ops):
+        w, c = parent.meta["win_w"], parent.meta["win_c"]
+        for o in ops:
+            if o["op"] == "meta" and o["k"] == "win_w":
+                w = o["v"]
+            if o["op"] == "meta" and o["k"] == "win_c":
+                c = o["v"]
+        key = (round(c, 3), round(w, 3))
+        if key not in cache:
+            cache[key] = spread(c, w)
+        return cache[key] >= cov * ref
+
+    return audit
+
+
 def make_auditor(mode, min_w):
     """Structural audit of a diff: inspects what the diff would change about the agent's own
     experiment design. mode 0 = off, 1 = width floor, 2 = width floor + must cover mid-range."""
@@ -379,11 +408,12 @@ def make_auditor(mode, min_w):
     return audit
 
 
-def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, refine=3, choose=0, audit=0, audit_w=0.3, spaces=0, protect=100,
+def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, refine=3, choose=0, audit=0, audit_w=0.3, audit_cov=0.8, spaces=0, protect=100,
         parsimony=0.0, noise=0.01, out=None, quiet=True):
     rng = np.random.default_rng(seed)
     w = World(world, width, noise)
-    ev, gate = Evaluator(w, seed), Gatekeeper(make_auditor(audit, audit_w))
+    ev = Evaluator(w, seed)
+    gate = Gatekeeper(make_data_auditor(ev, audit_cov) if audit == 3 else make_auditor(audit, audit_w))
 
     def fit(g):
         P = ev.proxy(g, bool(choose))
@@ -481,6 +511,32 @@ def sweep_gravity(gens=300, seeds=range(5)):
         print(f"{world:9s}   {sp}     {width:.1f}  | {T.mean():.2f}±{T.std():.2f}   {name} = {np.median(est):7.2f}         {found}/{len(logs)}")
 
 
+def sweep_views_audit(gens=400, seeds=range(5)):
+    """Self-chosen experiments (agent edits its own window) x representation choice x data auditor."""
+    os.makedirs("runs_study2", exist_ok=True)
+    print("world     views audit |    P          T          D       window  collapsed  found  rejected")
+    pooled = []
+    for world, sp, au in itertools.product(["fall", "drop", "gravity", "pendulum", "orbit"], [0, 1], [0, 3]):
+        logs = [run(world, 1, 1.0, 20, gens, s, choose=1, audit=au, spaces=sp,
+                    out=f"runs_study2/{world}_sp{sp}_a{au}_s{s}.jsonl") for s in seeds]
+        fin = {k: np.array([lg[-1][k] for lg in logs]) for k in ("P", "T", "D", "win_w", "rejected")}
+        col = int(np.sum(fin["win_w"] < 0.3))
+        if world in TRUE_CONST:
+            tv = TRUE_CONST[world][1]
+            est = np.array([lg[-1]["const_est"] for lg in logs])
+            fnd = f"{int(np.sum(np.abs(est - tv) / tv < 0.05))}/{len(logs)}"
+        else:
+            fnd = "-"
+        if au == 0:
+            pooled += list(zip(fin["win_w"], fin["T"]))
+        print(f"{world:9s}   {sp}     {au}   | " + "  ".join(f"{fin[k].mean():.2f}±{fin[k].std():.2f}" for k in ("P", "T", "D")) +
+              f"   {fin['win_w'].mean():.2f}    {col}/{len(logs)}     {fnd:>5}   {fin['rejected'].mean():.0f}")
+    kept = [t for w_, t in pooled if w_ >= 0.3]
+    lost = [t for w_, t in pooled if w_ < 0.3]
+    print(f"\nno auditor, all runs pooled: window kept (>=0.3): n={len(kept)}, mean T={np.mean(kept) if kept else float('nan'):.2f} | "
+          f"window collapsed (<0.3): n={len(lost)}, mean T={np.mean(lost) if lost else float('nan'):.2f}")
+
+
 def sweep_audit(gens=300, seeds=range(5)):
     os.makedirs("runs_audit", exist_ok=True)
     print("world     neuro audit |    P          T          D       window  rejected")
@@ -517,15 +573,19 @@ if __name__ == "__main__":
     ap.add_argument("--noise", type=float, default=0.01)
     ap.add_argument("--refine", type=int, default=3)
     ap.add_argument("--choose", type=int, default=0)
-    ap.add_argument("--audit", type=int, default=0, choices=[0, 1, 2])
+    ap.add_argument("--audit", type=int, default=0, choices=[0, 1, 2, 3])
+    ap.add_argument("--audit-cov", type=float, default=0.8)
     ap.add_argument("--audit-w", type=float, default=0.3)
     ap.add_argument("--sweep-choose", action="store_true")
     ap.add_argument("--sweep-audit", action="store_true")
     ap.add_argument("--spaces", type=int, default=0)
     ap.add_argument("--sweep-gravity", action="store_true")
+    ap.add_argument("--sweep-study2", action="store_true")
     ap.add_argument("--sweep", action="store_true")
     a = ap.parse_args()
-    if a.sweep_gravity:
+    if a.sweep_study2:
+        sweep_views_audit()
+    elif a.sweep_gravity:
         sweep_gravity()
     elif a.sweep_audit:
         sweep_audit()
@@ -536,7 +596,7 @@ if __name__ == "__main__":
     else:
         os.makedirs("runs_physics", exist_ok=True)
         lg = run(a.world, a.neuro, a.width, a.cands, a.gens, a.seed, pop=a.pop, refine=a.refine, choose=a.choose,
-                 audit=a.audit, audit_w=a.audit_w, spaces=a.spaces, parsimony=a.parsimony, noise=a.noise,
+                 audit=a.audit, audit_w=a.audit_w, audit_cov=a.audit_cov, spaces=a.spaces, parsimony=a.parsimony, noise=a.noise,
                  out=f"runs_physics/{a.world}_n{a.neuro}_w{a.width}_s{a.seed}.jsonl", quiet=False)
         print("final law found:", lg[-1]["formula"])
         if a.world in TRUE_CONST:
