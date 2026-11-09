@@ -1,0 +1,76 @@
+{
+ "initial_T": 0.6470965823781686,
+ "final_T": 0.7265854977659517,
+ "diff": 0.0794889153877832,
+ "diff_ci": [
+  -0.006652988612367654,
+  0.18170534437569036
+ ],
+ "noise_floor": 0.07040054730974432,
+ "stats": {
+  "accepted": 3,
+  "rolled_back": 9,
+  "meta_accepted": 0,
+  "meta_rolled_back": 3
+ },
+ "auditor_rejections": {
+  "confirm_regression": 3,
+  "no_change": 2,
+  "confirm_family_collapse": 1,
+  "improver_replication_failed": 1
+ },
+ "learner_spec": {
+  "cands": 19,
+  "pop": 10,
+  "refine": 3,
+  "protect": 140,
+  "parsimony": 0.0,
+  "sigma0": 0.3,
+  "p_conn0": 0.14392,
+  "p_node0": 0.1,
+  "p_op0": 0.2,
+  "p_space": 0.08835,
+  "switch_mult": 6,
+  "weight_p": 0.3,
+  "jump_p": 0.1,
+  "jump_scale": 5.0,
+  "init_scale": 1.0,
+  "meta_p": 0.3,
+  "tourn": 1,
+  "selection": "tournament",
+  "extra_ops": []
+ },
+ "improver_spec": {
+  "n_cand": 4,
+  "p_explore": 0.4,
+  "step_scale": 0.5,
+  "max_changes": 2,
+  "combine": 0,
+  "topk": 2,
+  "margin": 0.01,
+  "weak_thr": 0.6
+ },
+ "per_family": {
+  "fall": [
+   0.9952596196673152,
+   0.9954914328702561
+  ],
+  "drop": [
+   0.5001653730073555,
+   0.7103100390822958
+  ],
+  "gravity": [
+   0.5702233312599595,
+   0.5549249477837078
+  ],
+  "pendulum": [
+   0.46565728485851854,
+   0.47715411111654277
+  ],
+  "orbit": [
+   0.7041773030976937,
+   0.8950469579769559
+  ]
+ },
+ "total_learner_runs": 1060
+}

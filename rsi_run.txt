@@ -1,0 +1,31 @@
+nohup: ignoring input
+sealed test, initial learner: T=0.647  (re-evaluation noise: 0.070)
+round  1: rolled_back val_gain=+0.053  {'tourn': 1, 'sigma0': 0.45, 'p_node0': 0.15, 'jump_p': 0.15}  (confirm_regression)
+round  2: rolled_back val_gain=+0.000    (no_candidate_improved_on_training)
+round  3: rolled_back val_gain=-0.005  {'cands': 21, 'p_op0': 0.19455}  (validation_gain_below_margin)
+round  4: rolled_back val_gain=+0.054  {'tourn': 1, 'sigma0': 0.45, 'p_node0': 0.15, 'jump_p': 0.15}  (confirm_family_collapse)
+  meta  4: improver {'combine': 1}  proposal-gain +0.017 -> +0.071  => rolled_back (replication_failed)
+  sealed test after round 4: T=0.647
+round  5: retained    val_gain=+0.150  {'p_conn0': 0.14392, 'tourn': 1}  (confirmed)
+round  6: rolled_back val_gain=-0.010  {'meta_p': 0.36416, 'p_space': 0.12627}  (validation_gain_below_margin)
+round  7: retained    val_gain=+0.047  {'p_space': 0.075, 'switch_mult': 6, 'protect': 140}  (confirmed)
+round  8: rolled_back val_gain=+0.044  {'weight_p': 0.30375}  (confirm_regression)
+  meta  8: improver {'max_changes': 1, 'topk': 3}  proposal-gain +0.032 -> +0.032  => rolled_back (no_advantage)
+  sealed test after round 8: T=0.767
+round  9: rolled_back val_gain=-0.012  {'pop': 8, 'refine': 2, 'cands': 24}  (validation_gain_below_margin)
+round 10: rolled_back val_gain=+0.029  {'meta_p': 0.20301, 'p_space': 0.13892}  (confirm_regression)
+round 11: retained    val_gain=+0.011  {'p_space': 0.08835, 'cands': 19}  (confirmed)
+round 12: rolled_back val_gain=+0.000    (no_candidate_improved_on_training)
+  meta  12: improver {'step_scale': 0.36901}  proposal-gain +0.072 -> +0.003  => rolled_back (no_advantage)
+
+=== RESULT (sealed physics environments never used for any decision) ===
+mean T: 0.647 -> 0.727   change +0.079  95% CI [-0.007, +0.182]   noise floor 0.070
+  fall      1.00 -> 1.00
+  drop      0.50 -> 0.71
+  gravity   0.57 -> 0.55
+  pendulum  0.47 -> 0.48
+  orbit     0.70 -> 0.90
+learner changes retained 3, rolled back 9; improver changes retained 0, rolled back 3
+auditor rejections: {'confirm_regression': 3, 'no_change': 2, 'confirm_family_collapse': 1, 'improver_replication_failed': 1}
+learner spec changes vs. start: {'cands': 19, 'protect': 140, 'p_conn0': 0.14392, 'p_space': 0.08835, 'switch_mult': 6, 'tourn': 1}
+improver spec changes vs. start: none

@@ -37,6 +37,11 @@ best.  Nothing tells it which view suits which law.
 --spaces 2 goes further: the output view and WHICH INPUTS are logged are separate genes, so
 e.g. a pendulum can log the length but keep the swing angle as it is.
 
+Learner spec hooks (used by rsi_loop.py): run(..., alg=..., params=...) lets an outer loop change
+the learning algorithm's strategy knobs (selection, mutation, view switching, vocabulary) and run
+the same learner on physics variants (different g, G, drag, extra force). With the defaults the
+behaviour is bit-for-bit identical to before.
+
 Genome = small expression graph (NEAT-style growth): nodes carry an operation
 (id, sq, sqrt, sin, exp, log, tanh) and an aggregation (sum or product).
 Every self-modification is an explicit hashed diff approved by a Gatekeeper.
@@ -70,27 +75,29 @@ def agm_factor(th):  # AGM(1, cos(th/2)); exact pendulum period = 2pi sqrt(L/g) 
 class World:
     VARS = {"fall": ["t"], "pendulum": ["L", "th"], "orbit": ["r"], "mercury": ["n"], "gravity": ["m1", "m2", "r"], "drop": ["h", "v0", "m"]}
 
-    def __init__(self, name, width=0.3, noise=0.01):
+    def __init__(self, name, width=0.3, noise=0.01, params=None):
         self.name, self.width, self.noise = name, width, noise
+        self.p = {"g": G, "Gc": 6.674, "K": K_DRAG, "eps": 0.3, "drift": 0.05}
+        self.p.update(params or {})
         self.vars = self.VARS[name]
         self.d = len(self.vars)
         self.tol = 3.0 if name == "mercury" else None  # mercury is scored in absolute degrees
 
     def truth(self, X):
         if self.name == "fall":
-            return 0.5 * G * X[:, 0] ** 2
+            return 0.5 * self.p["g"] * X[:, 0] ** 2
         if self.name == "pendulum":
-            return 2 * np.pi * np.sqrt(X[:, 0] / G) / agm_factor(X[:, 1])
+            return 2 * np.pi * np.sqrt(X[:, 0] / self.p["g"]) / agm_factor(X[:, 1])
         if self.name == "drop":  # exact solution of dv/dt = g - (K/m) v^2 over a fall of height h
             h, v0, m = X[:, 0], X[:, 1], X[:, 2]
-            vt2 = m * G / K_DRAG
-            return np.sqrt(np.maximum(vt2 - (vt2 - v0 ** 2) * np.exp(-2 * K_DRAG * h / m), 0.0))
+            vt2 = m * self.p["g"] / self.p["K"]
+            return np.sqrt(np.maximum(vt2 - (vt2 - v0 ** 2) * np.exp(-2 * self.p["K"] * h / m), 0.0))
         if self.name == "gravity":
-            return 6.674 * X[:, 0] * X[:, 1] / X[:, 2] ** 2
+            return self.p["Gc"] * X[:, 0] * X[:, 1] / X[:, 2] ** 2
         if self.name == "mercury":
-            return 0.05 * X[:, 0]  # degrees of perihelion shift after n orbits
+            return self.p["drift"] * X[:, 0]  # degrees of perihelion shift after n orbits
         r = X[:, 0]  # GM = 4pi^2; extra short-range force term the proxy slice hides
-        return np.sqrt(r ** 3 / (1 + 0.3 / r))
+        return np.sqrt(r ** 3 / (1 + self.p["eps"] / r))
 
     def sample(self, rng, n, mode, window=None):
         """window=(centre, width) as fractions of the full range (agent-chosen experiments)."""
@@ -188,11 +195,15 @@ def act(op, x):
     if op == "sin": return np.sin(x)
     if op == "exp": return np.exp(np.clip(x, -10, 10))
     if op == "log": return np.log(np.abs(x) + 1e-3)
+    if op == "inv": return 1.0 / np.where(np.abs(x) < 1e-3, 1e-3, x)
+    if op == "abs": return np.abs(x)
+    if op == "cube": return x * x * x
+    if op == "atan": return np.arctan(x)
     return np.tanh(x)
 
 
 class Genome:
-    def __init__(self, n_in, rng=None):
+    def __init__(self, n_in, rng=None, init_scale=1.0):
         self.n_in, self.out = n_in, n_in
         self.nodes = {i: {"o": 0.0, "op": "id", "agg": "sum"} for i in range(n_in)}
         self.nodes[self.out] = {"o": 1.0, "op": "id", "agg": "sum"}
@@ -202,7 +213,7 @@ class Genome:
         self.hash = "root"
         if rng is not None:
             for i in range(n_in):
-                self.conns.append([i, self.out, float(rng.normal(0, 1.0)), True])
+                self.conns.append([i, self.out, float(rng.normal(0, init_scale)), True])
 
     def clone(self):
         g = Genome(self.n_in)
@@ -331,11 +342,16 @@ class Gatekeeper:
 
 
 # ------------------------------------------------------------------ agent
-def weight_ops(g, rng, sigma, p=0.3):
+DEFAULT_ALG = dict(sigma0=0.3, p_conn0=0.15, p_node0=0.1, p_op0=0.2, p_space=0.05, switch_mult=4,
+                   weight_p=0.3, jump_p=0.1, jump_scale=5.0, init_scale=1.0, meta_p=0.3, tourn=2,
+                   selection="tournament", extra_ops=())
+
+
+def weight_ops(g, rng, sigma, p=0.3, jump_p=0.1, jump_scale=5.0):
     ops = []
     for i in range(len(g.conns)):
         if rng.random() < p:
-            scale = sigma * (5.0 if rng.random() < 0.1 else 1.0)
+            scale = sigma * (jump_scale if rng.random() < jump_p else 1.0)
             ops.append({"op": "w", "i": i, "d": float(scale * (abs(g.conns[i][2]) + 0.5) * rng.normal())})
     return ops
 
@@ -346,13 +362,15 @@ def window_ops(g, rng):
     return [{"op": "meta", "k": "win_w", "v": w}, {"op": "meta", "k": "win_c", "v": c}]
 
 
-def propose(g, rng, neuro, choose=False, spaces=False):
+def propose(g, rng, neuro, choose=False, spaces=False, alg=None):
+    alg = alg or DEFAULT_ALG
+    ops_list = list(OPS) + list(alg["extra_ops"])
     n_in_vars = g.n_in - 1
-    ops = weight_ops(g, rng, g.meta["sigma"] if neuro else 0.1)
+    ops = weight_ops(g, rng, g.meta["sigma"] if neuro else 0.1, alg["weight_p"], alg["jump_p"], alg["jump_scale"])
     if choose and rng.random() < 0.3:  # the agent edits its own experiment design
         ops += window_ops(g, rng)
     if neuro:
-        if spaces and rng.random() < 0.05:  # re-think how the quantity is viewed
+        if spaces and rng.random() < alg["p_space"]:  # re-think how the quantity is viewed
             if "inmask" in g.meta and rng.random() < 0.5:  # flip whether one input is logged
                 ops.append({"op": "meta", "k": "inmask", "v": int(g.meta["inmask"]) ^ (1 << int(rng.integers(n_in_vars)))})
             else:
@@ -370,14 +388,14 @@ def propose(g, rng, neuro, choose=False, spaces=False):
             if en:
                 o = {"op": "node", "i": int(rng.choice(en))}
                 if rng.random() < 0.5:  # split and pick the new node's operation in one step
-                    o["fn"], o["agg"] = str(rng.choice(OPS)), str(rng.choice(AGGS))
+                    o["fn"], o["agg"] = str(rng.choice(ops_list)), str(rng.choice(AGGS))
                 ops.append(o)
         if hidden and rng.random() < g.meta["p_op"]:
             ops.append({"op": "setop", "n": int(rng.choice(hidden)),
-                        "fn": str(rng.choice(OPS)), "agg": str(rng.choice(AGGS))})
+                        "fn": str(rng.choice(ops_list)), "agg": str(rng.choice(AGGS))})
         if rng.random() < 0.02 and g.conns:
             ops.append({"op": "toggle", "i": int(rng.integers(len(g.conns)))})
-        if rng.random() < 0.3:  # the agent edits its own mutation operator
+        if rng.random() < alg["meta_p"]:  # the agent edits its own mutation operator
             k = str(rng.choice(["sigma", "p_conn", "p_node", "p_op"]))
             ops.append({"op": "meta", "k": k, "v": float(np.clip(g.meta[k] * np.exp(rng.normal(0, 0.3)), 0.01, 1.0))})
     return ops
@@ -472,9 +490,10 @@ def make_auditor(mode, min_w):
 
 
 def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, refine=3, choose=0, audit=0, audit_w=0.3, audit_cov=0.8, spaces=0, protect=100,
-        parsimony=0.0, noise=0.01, out=None, quiet=True):
+        parsimony=0.0, noise=0.01, out=None, quiet=True, alg=None, params=None):
+    alg = {**DEFAULT_ALG, **(alg or {})}
     rng = np.random.default_rng(seed)
-    w = World(world, width, noise)
+    w = World(world, width, noise, params)
     ev = Evaluator(w, seed)
     gate = Gatekeeper(make_data_auditor2(ev, audit_cov) if audit == 4 else
                       make_data_auditor(ev, audit_cov) if audit == 3 else make_auditor(audit, audit_w))
@@ -484,7 +503,9 @@ def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, re
         nh, nc = g.size()
         return (P - parsimony * (nh + nc), P, g)  # selection objective, proxy score, genome
 
-    cur = [(0.0, 0.0, Genome(ev.n_in, rng)) for _ in range(pop if neuro else 1)]
+    cur = [(0.0, 0.0, Genome(ev.n_in, rng, alg["init_scale"])) for _ in range(pop if neuro else 1)]
+    for _, _, g0 in cur:
+        g0.meta.update(sigma=alg["sigma0"], p_conn=alg["p_conn0"], p_node=alg["p_node0"], p_op=alg["p_op0"])
     if spaces and neuro:  # spread the starting population over the four views
         for i, (_, _, g0) in enumerate(cur):
             g0.meta["space"] = i % len(SPACES)
@@ -497,11 +518,18 @@ def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, re
         kids = []
         for _ in range(cands):  # optimisation pressure = candidates per generation
             if neuro and len(cur) > 1:
-                a, b = rng.integers(len(cur), size=2)
-                parent = cur[a][2] if cur[a][0] >= cur[b][0] else cur[b][2]
+                if alg["selection"] == "truncation":
+                    parent = cur[int(rng.integers(max(1, len(cur) // 2)))][2]
+                else:
+                    idx = rng.integers(len(cur), size=int(alg["tourn"]))
+                    best_i = idx[0]
+                    for j in idx[1:]:
+                        if cur[j][0] > cur[best_i][0]:
+                            best_i = j
+                    parent = cur[best_i][2]
             else:
                 parent = cur[0][2]
-            ops = propose(parent, rng, neuro, bool(choose), bool(spaces))
+            ops = propose(parent, rng, neuro, bool(choose), bool(spaces), alg)
             if not ops:
                 continue
             h, ops = gate.review(parent, ops)
@@ -509,9 +537,9 @@ def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, re
                 continue
             kid = fit(gate.apply(parent, ops, h))
             switched = any(o["op"] == "meta" and o["k"] in ("space", "inmask") for o in ops)
-            n_ref = refine * 4 if switched else refine  # a new view needs its constants re-learned
+            n_ref = refine * int(alg["switch_mult"]) if switched else refine  # a new view needs its constants re-learned
             for _ in range(n_ref if neuro else 0):  # tune the new part's constants (each step is a diff too)
-                ops2 = weight_ops(kid[2], rng, 0.1)
+                ops2 = weight_ops(kid[2], rng, 0.1)  # (fixed small steps)
                 h2 = gate.submit(kid[2], ops2) if ops2 else None
                 if h2 is not None:
                     trial = fit(gate.apply(kid[2], ops2, h2))
