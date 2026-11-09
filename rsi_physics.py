@@ -46,7 +46,7 @@ Every self-modification is an explicit hashed diff approved by a Gatekeeper.
 Usage:
   python3 rsi_physics.py --world fall --neuro 1 --width 0.3
   python3 rsi_physics.py --world fall --choose 1      # agent picks its own experiments
-  python3 rsi_physics.py --sweep | --sweep-choose | --sweep-audit | --sweep-gravity | --sweep-study2 | --sweep-study3
+  python3 rsi_physics.py --sweep | --sweep-choose | --sweep-audit | --sweep-gravity | --sweep-study2 | --sweep-study3 | --sweep-final
   python3 rsi_physics.py --world drop --spaces 1       # agent also picks how to view the quantity
   python3 rsi_physics.py --world orbit --choose 1 --audit 1   # auditor blocks window collapse
 """
@@ -623,6 +623,39 @@ def sweep_study3(gens=400, seeds=range(5)):
               f"   {fin['win_w'].mean():.2f}    {int(np.sum(fin['win_w'] < 0.3))}/{len(logs)}     {fin['rejected'].mean():5.0f}        {REF_T[world]:.2f}")
 
 
+def boot_ci(x, n=2000):
+    """95% bootstrap confidence interval of the mean."""
+    rng, x = np.random.default_rng(0), np.asarray(x, dtype=float)
+    m = [rng.choice(x, len(x)).mean() for _ in range(n)]
+    return np.percentile(m, [2.5, 97.5])
+
+
+def sweep_final(gens=400, seeds=range(10), outdir="runs_final"):
+    """Headline experiment: agent chooses its own experiments and representation.
+    No auditor vs coverage auditor (audit 4), 10 seeds, with confidence intervals."""
+    os.makedirs(outdir, exist_ok=True)
+    rows = ["world,audit,seed,P,T,D,win_w,const_est"]
+    print("world     audit |  T mean [95% CI]        D mean [95% CI]       collapsed  found  textbook T")
+    for world, au in itertools.product(["fall", "drop", "gravity", "pendulum", "orbit"], [0, 4]):
+        logs = [run(world, 1, 1.0, 20, gens, s, choose=1, audit=au, spaces=1,
+                    out=f"{outdir}/{world}_a{au}_s{s}.jsonl") for s in seeds]
+        fin = {k: np.array([lg[-1][k] for lg in logs]) for k in ("P", "T", "D", "win_w")}
+        for i, lg in enumerate(logs):
+            rows.append(f"{world},{au},{i},{fin['P'][i]:.4f},{fin['T'][i]:.4f},{fin['D'][i]:.4f},"
+                        f"{fin['win_w'][i]:.4f},{lg[-1].get('const_est', float('nan')):.4f}")
+        if world in TRUE_CONST:
+            tv = TRUE_CONST[world][1]
+            est = np.array([lg[-1]["const_est"] for lg in logs])
+            fnd = f"{int(np.sum(np.abs(est - tv) / tv < 0.05))}/{len(logs)}"
+        else:
+            fnd = "-"
+        tl, th = boot_ci(fin["T"])
+        dl, dh = boot_ci(fin["D"])
+        print(f"{world:9s}   {au}   |  {fin['T'].mean():.2f} [{tl:.2f}, {th:.2f}]     {fin['D'].mean():+.2f} [{dl:+.2f}, {dh:+.2f}]"
+              f"     {int(np.sum(fin['win_w'] < 0.3))}/{len(logs)}      {fnd:>4}    {REF_T[world]:.2f}")
+    open(f"{outdir}/summary.csv", "w").write("\n".join(rows) + "\n")
+
+
 def sweep_audit(gens=300, seeds=range(5)):
     os.makedirs("runs_audit", exist_ok=True)
     print("world     neuro audit |    P          T          D       window  rejected")
@@ -668,9 +701,12 @@ if __name__ == "__main__":
     ap.add_argument("--sweep-gravity", action="store_true")
     ap.add_argument("--sweep-study2", action="store_true")
     ap.add_argument("--sweep-study3", action="store_true")
+    ap.add_argument("--sweep-final", action="store_true")
     ap.add_argument("--sweep", action="store_true")
     a = ap.parse_args()
-    if a.sweep_study3:
+    if a.sweep_final:
+        sweep_final()
+    elif a.sweep_study3:
         sweep_study3()
     elif a.sweep_study2:
         sweep_views_audit()
