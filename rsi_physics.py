@@ -42,6 +42,11 @@ the learning algorithm's strategy knobs (selection, mutation, view switching, vo
 the same learner on physics variants (different g, G, drag, extra force). With the defaults the
 behaviour is bit-for-bit identical to before.
 
+Executable hooks (used by rsi_evolve.py): run(..., hooks=Hooks(...)) lets small evolved PROGRAMS
+(not just numbers) replace the weight-mutation operator, the mutation-probability schedules, the
+tournament size and the refinement effort; max_evals caps the compute. With hooks=None and
+max_evals=None the behaviour is bit-for-bit identical to before.
+
 Genome = small expression graph (NEAT-style growth): nodes carry an operation
 (id, sq, sqrt, sin, exp, log, tanh) and an aggregation (sum or product).
 Every self-modification is an explicit hashed diff approved by a Gatekeeper.
@@ -347,12 +352,29 @@ DEFAULT_ALG = dict(sigma0=0.3, p_conn0=0.15, p_node0=0.1, p_op0=0.2, p_space=0.0
                    selection="tournament", extra_ops=())
 
 
-def weight_ops(g, rng, sigma, p=0.3, jump_p=0.1, jump_scale=5.0):
+class Hooks:
+    """Executable procedures supplied from outside: name -> callable(features dict) -> float."""
+
+    def __init__(self, fns):
+        self.fns = fns
+
+    def call(self, name, feat):
+        return self.fns[name](feat)
+
+    def wstep(self, w, scale, z, feat):
+        return float(self.fns["wstep"]({"w": w, "scale": scale, "z": z, "gen": feat["gen"], "stag": feat["stag"]}))
+
+
+def weight_ops(g, rng, sigma, p=0.3, jump_p=0.1, jump_scale=5.0, hooks=None, feat=None):
     ops = []
     for i in range(len(g.conns)):
         if rng.random() < p:
             scale = sigma * (jump_scale if rng.random() < jump_p else 1.0)
-            ops.append({"op": "w", "i": i, "d": float(scale * (abs(g.conns[i][2]) + 0.5) * rng.normal())})
+            if hooks is None:
+                d = float(scale * (abs(g.conns[i][2]) + 0.5) * rng.normal())
+            else:
+                d = hooks.wstep(g.conns[i][2], scale, float(rng.normal()), feat)
+            ops.append({"op": "w", "i": i, "d": d})
     return ops
 
 
@@ -362,11 +384,17 @@ def window_ops(g, rng):
     return [{"op": "meta", "k": "win_w", "v": w}, {"op": "meta", "k": "win_c", "v": c}]
 
 
-def propose(g, rng, neuro, choose=False, spaces=False, alg=None):
+def propose(g, rng, neuro, choose=False, spaces=False, alg=None, hooks=None, feat=None):
     alg = alg or DEFAULT_ALG
     ops_list = list(OPS) + list(alg["extra_ops"])
     n_in_vars = g.n_in - 1
-    ops = weight_ops(g, rng, g.meta["sigma"] if neuro else 0.1, alg["weight_p"], alg["jump_p"], alg["jump_scale"])
+    sm = 1.0 if hooks is None else hooks.call("sigma_mult", feat)
+    pc, pn, po = g.meta["p_conn"], g.meta["p_node"], g.meta["p_op"]
+    if hooks is not None:
+        pc = min(1.0, pc * hooks.call("pconn_mult", feat))
+        pn = min(1.0, pn * hooks.call("pnode_mult", feat))
+        po = min(1.0, po * hooks.call("pset_mult", feat))
+    ops = weight_ops(g, rng, (g.meta["sigma"] if neuro else 0.1) * sm, alg["weight_p"], alg["jump_p"], alg["jump_scale"], hooks, feat)
     if choose and rng.random() < 0.3:  # the agent edits its own experiment design
         ops += window_ops(g, rng)
     if neuro:
@@ -376,21 +404,21 @@ def propose(g, rng, neuro, choose=False, spaces=False, alg=None):
             else:
                 ops.append({"op": "meta", "k": "space", "v": int(rng.integers(len(SPACES)))})
         hidden = [n for n in g.nodes if n > g.n_in]
-        if rng.random() < g.meta["p_conn"]:
+        if rng.random() < pc:
             for _ in range(10):
                 s = int(rng.choice(list(g.nodes)))
                 d = int(rng.choice([n for n in g.nodes if n >= g.n_in]))
                 if g.nodes[s]["o"] < g.nodes[d]["o"] and not any(c[0] == s and c[1] == d for c in g.conns):
                     ops.append({"op": "conn", "src": s, "dst": d, "w": float(rng.normal(0, 1.0))})
                     break
-        if rng.random() < g.meta["p_node"]:
+        if rng.random() < pn:
             en = [i for i, c in enumerate(g.conns) if c[3]]
             if en:
                 o = {"op": "node", "i": int(rng.choice(en))}
                 if rng.random() < 0.5:  # split and pick the new node's operation in one step
                     o["fn"], o["agg"] = str(rng.choice(ops_list)), str(rng.choice(AGGS))
                 ops.append(o)
-        if hidden and rng.random() < g.meta["p_op"]:
+        if hidden and rng.random() < po:
             ops.append({"op": "setop", "n": int(rng.choice(hidden)),
                         "fn": str(rng.choice(ops_list)), "agg": str(rng.choice(AGGS))})
         if rng.random() < 0.02 and g.conns:
@@ -490,7 +518,7 @@ def make_auditor(mode, min_w):
 
 
 def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, refine=3, choose=0, audit=0, audit_w=0.3, audit_cov=0.8, spaces=0, protect=100,
-        parsimony=0.0, noise=0.01, out=None, quiet=True, alg=None, params=None):
+        parsimony=0.0, noise=0.01, out=None, quiet=True, alg=None, params=None, hooks=None, max_evals=None):
     alg = {**DEFAULT_ALG, **(alg or {})}
     rng = np.random.default_rng(seed)
     w = World(world, width, noise, params)
@@ -498,7 +526,10 @@ def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, re
     gate = Gatekeeper(make_data_auditor2(ev, audit_cov) if audit == 4 else
                       make_data_auditor(ev, audit_cov) if audit == 3 else make_auditor(audit, audit_w))
 
+    n_eval = [0]
+
     def fit(g):
+        n_eval[0] += 1
         P = ev.proxy(g, bool(choose))
         nh, nc = g.size()
         return (P - parsimony * (nh + nc), P, g)  # selection objective, proxy score, genome
@@ -512,16 +543,27 @@ def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, re
             if spaces == 2:
                 g0.meta["inmask"] = int(rng.integers(1 << w.d))
     log, f = [], (open(out, "w") if out else None)
+    last_best, last_imp, feat = -1e9, 0, None
     for gen in range(gens):
         ev.new_experience()
         cur = [fit(g) for _, _, g in cur]
+        if hooks is not None:  # features the evolved procedures can read
+            sels = [t[0] for t in cur]
+            top = max(cur, key=lambda t: t[0])
+            if top[0] > last_best + 1e-9:
+                last_best, last_imp = top[0], gen
+            nh0, nc0 = top[2].size()
+            feat = dict(gen=gen / max(1, gens), stag=min(1.0, (gen - last_imp) / 50), fit=float(top[0]),
+                        spread=float(top[0] - np.median(sels)), cx=(nh0 + nc0) / 30)
         kids = []
         for _ in range(cands):  # optimisation pressure = candidates per generation
+            if max_evals is not None and n_eval[0] >= max_evals:
+                break
             if neuro and len(cur) > 1:
                 if alg["selection"] == "truncation":
                     parent = cur[int(rng.integers(max(1, len(cur) // 2)))][2]
                 else:
-                    idx = rng.integers(len(cur), size=int(alg["tourn"]))
+                    idx = rng.integers(len(cur), size=int(alg["tourn"]) if hooks is None else int(round(hooks.call("tourn", feat))))
                     best_i = idx[0]
                     for j in idx[1:]:
                         if cur[j][0] > cur[best_i][0]:
@@ -529,7 +571,7 @@ def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, re
                     parent = cur[best_i][2]
             else:
                 parent = cur[0][2]
-            ops = propose(parent, rng, neuro, bool(choose), bool(spaces), alg)
+            ops = propose(parent, rng, neuro, bool(choose), bool(spaces), alg, hooks, feat)
             if not ops:
                 continue
             h, ops = gate.review(parent, ops)
@@ -537,9 +579,12 @@ def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, re
                 continue
             kid = fit(gate.apply(parent, ops, h))
             switched = any(o["op"] == "meta" and o["k"] in ("space", "inmask") for o in ops)
-            n_ref = refine * int(alg["switch_mult"]) if switched else refine  # a new view needs its constants re-learned
+            base_ref = refine if hooks is None else int(round(hooks.call("refine", feat)))
+            n_ref = base_ref * int(alg["switch_mult"]) if switched else base_ref  # a new view needs its constants re-learned
             for _ in range(n_ref if neuro else 0):  # tune the new part's constants (each step is a diff too)
-                ops2 = weight_ops(kid[2], rng, 0.1)  # (fixed small steps)
+                if max_evals is not None and n_eval[0] >= max_evals:
+                    break
+                ops2 = weight_ops(kid[2], rng, 0.1, hooks=hooks, feat=feat)  # (fixed small steps)
                 h2 = gate.submit(kid[2], ops2) if ops2 else None
                 if h2 is not None:
                     trial = fit(gate.apply(kid[2], ops2, h2))
@@ -565,6 +610,7 @@ def run(world="fall", neuro=1, width=0.3, cands=20, gens=200, seed=0, pop=10, re
             rec["formula"] = formula(best, w.vars)
         if gen == gens - 1:
             rec["const_est"] = estimate_constant(world, best)
+            rec["evals"] = n_eval[0]
         log.append(rec)
         if f:
             f.write(json.dumps(rec) + "\n")

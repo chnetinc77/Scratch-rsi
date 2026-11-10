@@ -1,0 +1,25 @@
+nohup: ignoring input
+evolved improver differs from the seed improver in: ['etype = ((k_mean * 0) + (k_succ - 0))']
+shared knowledge table: 646 recorded experiments
+
+sealed test, seed learner: T=0.647 (re-evaluation noise 0.070)
+set 0 seed learner      original +0.004   evolved +0.004   difference +0.000
+set 0 champion learner  original +0.051   evolved +0.051   difference +0.000
+set 1 seed learner      original +0.032   evolved +0.004   difference -0.028
+set 1 champion learner  original -0.069   evolved -0.069   difference +0.000
+set 2 seed learner      original -0.008   evolved -0.008   difference +0.000
+set 2 champion learner  original +0.000   evolved +0.000   difference +0.000
+set 3 seed learner      original +0.099   evolved +0.117   difference +0.018
+set 3 champion learner  original +0.155   evolved +0.095   difference -0.060
+set 4 seed learner      original +0.051   evolved +0.051   difference +0.000
+set 4 champion learner  original +0.009   evolved +0.009   difference +0.000
+set 5 seed learner      original -0.042   evolved -0.042   difference +0.000
+set 5 champion learner  original +0.176   evolved +0.176   difference +0.000
+
+=== TEST A: improver quality on fresh held-out environments (same knowledge, same randomness) ===
+original improver  mean quality +0.038
+evolved improver   mean quality +0.032
+paired difference  -0.006   95% CI [-0.017, +0.003]   (12 paired comparisons)
+verdict: no detectable difference (the interval includes zero)
+
+saved compare_out/compare.json
