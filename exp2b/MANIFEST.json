@@ -1,0 +1,36 @@
+{
+ "preserved_v1_state_hash": "41ee89df15234558",
+ "v1_champion_id": "a73f1a18e2a3",
+ "v1_improver_id": "3cec90fc0b5b",
+ "file_hashes": {
+  "rsi_physics.py": "6d05bcc14c619032",
+  "rsi_loop.py": "9e0cba78558a5a45",
+  "rsi_evolve.py": "30a8ab2e0e8dc7ed",
+  "rsi_compare.py": "eb3eb4f2833bb6f5",
+  "rsi_champion_test.py": "d5d9481ff928f240",
+  "rsi_physics2.py": "3ee7a1f41091b284",
+  "rsi_evolve2.py": "05f8a249cc2a6525",
+  "rsi_exp2.py": "2afa8a36d2a2e55d"
+ },
+ "args": {
+  "src": "rsi_evo",
+  "out": "exp2b",
+  "start_from": "seed",
+  "procs": 4,
+  "seeds": 2,
+  "conds": "C0,C1,C3",
+  "budget": 2400,
+  "gens": 150,
+  "n_env": 8,
+  "n_test": 15,
+  "m": 5,
+  "q_m": 4,
+  "meta_k": 4,
+  "meta_every": 5,
+  "screen_n": 120,
+  "test_n": 45,
+  "test_seeds": 3,
+  "hours": 9.0,
+  "analyse": false
+ }
+}

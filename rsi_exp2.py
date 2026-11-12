@@ -28,6 +28,32 @@ def sha(path):
     return hashlib.sha256(open(path, "rb").read()).hexdigest()[:16]
 
 
+STATE_VARS = ("succ", "succ_s", "last_gain", "r0", "r1", "r2", "r3")
+
+
+def uses_state(prog):
+    """Does a learner program actually read or write the new state features? (Else 'stateful' did nothing.)"""
+    txt = json.dumps({k: v for k, v in prog["procs"].items() if not k.startswith("reg")})
+    reads = any(f'"{v}"' in txt for v in STATE_VARS)
+    writes = any(prog["procs"].get(f"reg{i}", 0.0) != 0.0 for i in range(4))
+    return reads or writes
+
+
+def perm_p(x, y):
+    """Exact two-sided permutation test on the difference of means, treating each LOOP as one observation."""
+    import itertools
+    z = np.array(list(x) + list(y), dtype=float)
+    n = len(x)
+    obs = abs(np.mean(x) - np.mean(y))
+    cnt = tot = 0
+    for idx in itertools.combinations(range(len(z)), n):
+        m = np.zeros(len(z), bool)
+        m[list(idx)] = True
+        cnt += abs(z[m].mean() - z[~m].mean()) >= obs - 1e-12
+        tot += 1
+    return cnt / tot
+
+
 def analyse(out):
     rows = [json.loads(l) for l in open(os.path.join(out, "results.jsonl"))]
     if not rows:
@@ -46,6 +72,9 @@ def analyse(out):
     def per_env(c):
         a = np.array([np.array(r["final"]) - np.array(r["start"]) for r in byc[c]])
         return a.mean(0)
+    print("\nCAUTION: the confidence intervals below bootstrap over test ENVIRONMENTS only. They do not include")
+    print("loop-to-loop (seed) variation, so with few loops they are over-confident. The loop-level p-value is the")
+    print("conservative check (each loop is one observation; with 2 loops per group the smallest possible p is 0.33).")
     print("\npaired comparisons over the fresh test environments (bootstrap over environments, loop seeds averaged):")
     for name, x, y in (("richer substrate        (C1 - C0)", "C1", "C0"), ("improver edits itself   (C2 - C1)", "C2", "C1"),
                        ("replay screening        (C3 - C2)", "C3", "C2"), ("full system vs v1 setting (C3 - C0)", "C3", "C0")):
@@ -53,7 +82,9 @@ def analyse(out):
             d = per_env(x) - per_env(y)
             lo, hi = boot_ci(d)
             v = "better" if lo > 0 else "worse" if hi < 0 else "no detectable difference"
-            print(f"  {name}: {d.mean():+.3f}   95% CI [{lo:+.3f}, {hi:+.3f}]   -> {v}")
+            pl = perm_p([r["gain"] for r in byc[x]], [r["gain"] for r in byc[y]])
+            print(f"  {name}: {d.mean():+.3f}   95% CI [{lo:+.3f}, {hi:+.3f}]   -> {v}   | loop-level permutation p = {pl:.2f} "
+                  f"({len(byc[x])} vs {len(byc[y])} loops)")
     # does the offline replay score predict real improver quality?
     pairs = []
     for ev in glob.glob(os.path.join(out, "loops", "C3_*", "events.jsonl")):
@@ -65,9 +96,16 @@ def analyse(out):
         p = np.array(pairs)
         c = float(np.corrcoef(p[:, 0], p[:, 1])[0, 1]) if p[:, 0].std() > 1e-9 and p[:, 1].std() > 1e-9 else float("nan")
         print(f"\noffline replay score vs measured improver-quality change: correlation {c:.2f} over {len(p)} candidates")
+    print()
     for c in sorted(byc):
         for r in byc[c]:
-            print(f"  {c} seed {r['seed']}: champion changes: {r['champion_diff'] or 'none'}   improver changes: {r['improver_diff'] or 'none'}")
+            flag = "?"
+            sp = os.path.join(out, "loops", f"{c}_s{r['seed']}", "state.json")
+            if os.path.exists(sp):
+                S_ = json.load(open(sp))
+                flag = "YES" if uses_state(S_["nodes"][S_["champ"]]["prog"]) else "no"
+            print(f"  {c} seed {r['seed']}: gain {r['gain']:+.3f}   champion uses state features: {flag}   "
+                  f"changes: {r['champion_diff'] or 'none'}   improver changes: {r['improver_diff'] or 'none'}")
 
 
 def main():
