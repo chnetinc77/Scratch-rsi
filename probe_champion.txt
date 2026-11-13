@@ -1,0 +1,21 @@
+nohup: ignoring input
+the champion differs from the seed in: ['wstep = (scale * z)', 'sigma_mult = min(sqrt(gen), 0.08)', 'tourn = 1.02']
+seed                                                                           mean T 0.709
+champion                                                                       mean T 0.751
+seed + only [wstep = (scale * z)]                                              mean T 0.675
+champion without [wstep = (scale * z)]                                         mean T 0.764
+seed + only [sigma_mult = min(sqrt(gen), 0.08)]                                mean T 0.691
+champion without [sigma_mult = min(sqrt(gen), 0.08)]                           mean T 0.738
+seed + only [tourn = 1.02]                                                     mean T 0.751
+champion without [tourn = 1.02]                                                mean T 0.722
+
+=== 45 fresh environments x 3 learner seeds, paired ===
+champion vs seed                                                       +0.041  CI [-0.001, +0.081]  no detectable difference
+ONLY this change vs seed: wstep = (scale * z)                          -0.034  CI [-0.086, +0.016]  no detectable difference
+ONLY this change vs seed: sigma_mult = min(sqrt(gen), 0.08)            -0.019  CI [-0.062, +0.027]  no detectable difference
+ONLY this change vs seed: tourn = 1.02                                 +0.041  CI [-0.000, +0.083]  no detectable difference
+champion WITHOUT it vs champion: wstep = (scale * z)                   +0.014  CI [-0.023, +0.055]  no detectable difference
+champion WITHOUT it vs champion: sigma_mult = min(sqrt(gen), 0.08)     -0.013  CI [-0.052, +0.024]  no detectable difference
+champion WITHOUT it vs champion: tourn = 1.02                          -0.028  CI [-0.068, +0.011]  no detectable difference
+
+A change that helps alone AND hurts when removed is carrying the gain; one that does neither is along for the ride.
