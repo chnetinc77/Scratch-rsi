@@ -1,0 +1,21 @@
+{
+  "arguments": {
+    "gens": 20,
+    "meta_every": 2,
+    "n_env": 3,
+    "n_test": 5,
+    "out": "smoke_test",
+    "procs": 1,
+    "resume": false,
+    "rounds": 2,
+    "seed_start": 100,
+    "seeds": 1,
+    "test_every": 4
+  },
+  "git_revision": "2678d1e",
+  "numpy": "2.5.4",
+  "protocol": "separated_val_auditor_test_matched_meta_v1",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "started_utc": "2026-11-09T19:57:57.886073+00:00",
+  "warning": "Sealed test is only read for initial/final reporting by the underlying RSI loop."
+}

@@ -1,0 +1,2 @@
+nohup: ignoring input
+evolved improver differs from seed in: ['etype = ((k_mean * 0) + (k_succ - 0))']

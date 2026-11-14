@@ -1,0 +1,14 @@
+nohup: ignoring input
+A champion, random refinement                    mean T 0.716   (evaluations per run: 13513)
+B champion, adaptive refinement                  mean T 0.744   (evaluations per run: 13587)
+C champion, adaptive, 5 steps x 13 candidates    mean T 0.756   (evaluations per run: 13099)
+D seed, random refinement                        mean T 0.701   (evaluations per run: 13270)
+E seed, adaptive refinement                      mean T 0.697   (evaluations per run: 13443)
+
+=== paired over 45 fresh environments x 3 learner seeds ===
+adaptive vs random refinement (champion)             +0.027  CI [-0.015, +0.069]  no detectable difference
+adaptive, 5 steps x 13 cands vs champion             +0.040  CI [+0.003, +0.079]  better
+adaptive vs random refinement (seed)                 -0.004  CI [-0.037, +0.031]  no detectable difference
+champion vs seed (reference)                         +0.015  CI [-0.024, +0.054]  no detectable difference
+
+If adaptive refinement wins at equal budget, the core search procedure has headroom and should become editable.

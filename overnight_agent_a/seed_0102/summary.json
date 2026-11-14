@@ -1,0 +1,79 @@
+{
+  "auditor_rejections": {
+    "confirm_regression": 6,
+    "no_change": 13
+  },
+  "diff": 0.027631720009964937,
+  "diff_ci": [
+    -0.08317651378219501,
+    0.13886278722235754
+  ],
+  "final_T": 0.6778238000693394,
+  "git_revision": "2678d1e",
+  "improver_spec": {
+    "combine": 0,
+    "margin": 0.01,
+    "max_changes": 2,
+    "n_cand": 5,
+    "p_explore": 0.4,
+    "step_scale": 0.93299,
+    "topk": 3,
+    "weak_thr": 0.6
+  },
+  "initial_T": 0.6501920800593745,
+  "learner_spec": {
+    "cands": 20,
+    "extra_ops": [
+      "cube"
+    ],
+    "init_scale": 1.0,
+    "jump_p": 0.15,
+    "jump_scale": 5.0,
+    "meta_p": 0.3,
+    "p_conn0": 0.15,
+    "p_node0": 0.15,
+    "p_op0": 0.2,
+    "p_space": 0.09665,
+    "parsimony": 0.0,
+    "pop": 10,
+    "protect": 150,
+    "refine": 3,
+    "selection": "tournament",
+    "sigma0": 0.45,
+    "switch_mult": 6,
+    "tourn": 1,
+    "weight_p": 0.3
+  },
+  "noise_floor": 0.04017811398243487,
+  "per_family": {
+    "drop": [
+      0.5430994900209204,
+      0.5371398150929835
+    ],
+    "fall": [
+      0.9916387801372567,
+      0.9942257014569671
+    ],
+    "gravity": [
+      0.6722232839483617,
+      0.5610320356348932
+    ],
+    "orbit": [
+      0.6076543803915182,
+      0.7361093449584253
+    ],
+    "pendulum": [
+      0.43634446579881525,
+      0.560612103203428
+    ]
+  },
+  "protocol": "separated_val_auditor_test_matched_meta_v1",
+  "replicate_seed": 102,
+  "stats": {
+    "accepted": 3,
+    "meta_accepted": 3,
+    "meta_rolled_back": 9,
+    "rolled_back": 21
+  },
+  "total_learner_runs": 2268
+}

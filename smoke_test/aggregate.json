@@ -1,0 +1,89 @@
+{
+  "completed_utc": "2026-11-09T19:59:14.199650+00:00",
+  "interpretation": "Independent replicate summary. A positive mean is not by itself proof of RSI; inspect whether improver changes replicate and whether gains transfer.",
+  "mean_replicate_diff": 0.0,
+  "n_replicates": 1,
+  "replicate_diffs": [
+    0.0
+  ],
+  "replicates": [
+    {
+      "auditor_rejections": {
+        "confirm_regression": 1,
+        "no_change": 2
+      },
+      "diff": 0.0,
+      "diff_ci": [
+        0.0,
+        0.0
+      ],
+      "final_T": 0.463520343375767,
+      "git_revision": "2678d1e",
+      "improver_spec": {
+        "combine": 0,
+        "margin": 0.01,
+        "max_changes": 2,
+        "n_cand": 4,
+        "p_explore": 0.4,
+        "step_scale": 0.5,
+        "topk": 2,
+        "weak_thr": 0.6
+      },
+      "initial_T": 0.463520343375767,
+      "learner_spec": {
+        "cands": 20,
+        "extra_ops": [],
+        "init_scale": 1.0,
+        "jump_p": 0.1,
+        "jump_scale": 5.0,
+        "meta_p": 0.3,
+        "p_conn0": 0.15,
+        "p_node0": 0.1,
+        "p_op0": 0.2,
+        "p_space": 0.05,
+        "parsimony": 0.0,
+        "pop": 10,
+        "protect": 100,
+        "refine": 3,
+        "selection": "tournament",
+        "sigma0": 0.3,
+        "switch_mult": 4,
+        "tourn": 2,
+        "weight_p": 0.3
+      },
+      "noise_floor": 0.10718290508448258,
+      "per_family": {
+        "drop": [
+          0.2913023377983877,
+          0.2913023377983877
+        ],
+        "fall": [
+          0.9952112451846327,
+          0.9952112451846327
+        ],
+        "gravity": [
+          0.29642358283394965,
+          0.29642358283394965
+        ],
+        "orbit": [
+          0.37585386742249155,
+          0.37585386742249155
+        ],
+        "pendulum": [
+          0.3588106836393735,
+          0.3588106836393735
+        ]
+      },
+      "protocol": "separated_val_auditor_test_matched_meta_v1",
+      "replicate_seed": 100,
+      "stats": {
+        "accepted": 0,
+        "meta_accepted": 0,
+        "meta_rolled_back": 1,
+        "rolled_back": 2
+      },
+      "total_learner_runs": 79
+    }
+  ],
+  "sd_replicate_diff": 0.0
+}

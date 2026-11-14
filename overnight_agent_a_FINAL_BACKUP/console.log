@@ -1,0 +1,174 @@
+
+=== Agent A replicate seed=100 rounds=24 gens=150 envs=8 procs=4 ===
+sealed test, initial learner: T=0.650  (re-evaluation noise: 0.040)
+round  1: retained    val_gain=+0.115  {'jump_p': 0.06601, 'refine': 4, 'cands': 17}  (confirmed)
+round  2: rolled_back val_gain=+0.000    (no_candidate_improved_on_training)
+  meta  2: improver {'max_changes': 1}  proposal-gain -0.051 -> -0.041  => retained (replicated)
+round  3: retained    val_gain=+0.042  {'jump_p': 0.08332}  (confirmed)
+round  4: rolled_back val_gain=-0.066  {'p_conn0': 0.05704}  (validation_gain_below_margin)
+  meta  4: improver {'step_scale': 0.4802, 'topk': 1}  proposal-gain +0.016 -> +0.023  => rolled_back (no_advantage)
+  sealed test after round 4: T=0.638
+round  5: rolled_back val_gain=+0.054  {'tourn': 1, 'sigma0': 0.6, 'p_node0': 0.2, 'jump_p': 0.18332}  (confirm_family_collapse)
+round  6: rolled_back val_gain=+0.129  {'pop': 7}  (confirm_regression)
+  meta  6: improver {'p_explore': 0.35041}  proposal-gain +0.013 -> +0.003  => rolled_back (no_advantage)
+round  7: retained    val_gain=+0.138  {'p_op0': 0.13791}  (confirmed)
+round  8: rolled_back val_gain=-0.046  {'tourn': 1, 'sigma0': 0.6, 'p_node0': 0.2, 'jump_p': 0.18332}  (validation_gain_below_margin)
+  meta  8: improver {'topk': 3}  proposal-gain +0.013 -> +0.013  => rolled_back (no_advantage)
+  sealed test after round 8: T=0.620
+round  9: rolled_back val_gain=+0.052  {'tourn': 1, 'sigma0': 0.6, 'p_node0': 0.2, 'jump_p': 0.18332}  (confirm_family_collapse)
+round 10: rolled_back val_gain=+0.000    (no_candidate_improved_on_training)
+  meta  10: improver {'n_cand': 6, 'p_explore': 0.17989}  proposal-gain +0.057 -> +0.093  => retained (replicated)
+round 11: rolled_back val_gain=+0.192  {'switch_mult': 6, 'protect': 140, 'p_space': 0.075}  (confirm_regression)
+round 12: retained    val_gain=+0.212  {'p_conn0': 0.29746}  (confirmed)
+  meta  12: improver {'topk': 1}  proposal-gain +0.074 -> +0.074  => rolled_back (no_advantage)
+  sealed test after round 12: T=0.635
+round 13: retained    val_gain=+0.031  {'switch_mult': 6, 'protect': 150, 'p_space': 0.1}  (confirmed)
+round 14: rolled_back val_gain=+0.014  {'switch_mult': 8, 'p_space': 0.15}  (confirm_regression)
+  meta  14: improver {'margin': 0.0267}  proposal-gain +0.096 -> +0.096  => rolled_back (no_advantage)
+round 15: rolled_back val_gain=+0.027  {'jump_p': 0.09574}  (confirm_regression)
+round 16: rolled_back val_gain=-0.099  {'switch_mult': 7}  (validation_gain_below_margin)
+  meta  16: improver {'p_explore': 0.3033, 'n_cand': 4}  proposal-gain +0.078 -> +0.055  => rolled_back (no_advantage)
+  sealed test after round 16: T=0.707
+round 17: rolled_back val_gain=-0.002  {'refine': 5, 'cands': 13}  (validation_gain_below_margin)
+round 18: rolled_back val_gain=-0.063  {'tourn': 1, 'sigma0': 0.45, 'p_node0': 0.15, 'jump_p': 0.13332}  (validation_gain_below_margin)
+  meta  18: improver {'topk': 3, 'n_cand': 6}  proposal-gain -0.017 -> -0.017  => rolled_back (no_advantage)
+round 19: rolled_back val_gain=-0.004  {'switch_mult': 8, 'p_space': 0.2}  (validation_gain_below_margin)
+round 20: rolled_back val_gain=-0.024  {'refine': 5, 'cands': 13}  (validation_gain_below_margin)
+  meta  20: improver {'step_scale': 0.43498}  proposal-gain +0.031 -> +0.052  => retained (replicated)
+  sealed test after round 20: T=0.707
+round 21: rolled_back val_gain=+0.026  {'extra_ops': ['cube']}  (confirm_regression)
+round 22: rolled_back val_gain=+0.000    (no_candidate_improved_on_training)
+  meta  22: improver {'step_scale': 1.0, 'max_changes': 2}  proposal-gain +0.056 -> +0.031  => rolled_back (no_advantage)
+round 23: retained    val_gain=+0.065  {'pop': 8, 'refine': 3, 'cands': 20}  (confirmed)
+round 24: rolled_back val_gain=+0.000    (no_candidate_improved_on_training)
+  meta  24: improver {'margin': 0.00716, 'n_cand': 6}  proposal-gain +0.023 -> +0.023  => rolled_back (no_advantage)
+
+=== RESULT (sealed physics environments never used for any decision) ===
+mean T: 0.650 -> 0.658   change +0.008  95% CI [-0.077, +0.097]   noise floor 0.040
+  fall      0.99 -> 0.99
+  drop      0.54 -> 0.60
+  gravity   0.67 -> 0.50
+  pendulum  0.44 -> 0.48
+  orbit     0.61 -> 0.72
+learner changes retained 6, rolled back 18; improver changes retained 3, rolled back 9
+auditor rejections: {'no_change': 20, 'confirm_family_collapse': 2, 'confirm_regression': 5}
+learner spec changes vs. start: {'pop': 8, 'protect': 150, 'p_conn0': 0.29746, 'p_op0': 0.13791, 'p_space': 0.1, 'switch_mult': 6, 'jump_p': 0.08332}
+improver spec changes vs. start: {'n_cand': 6, 'p_explore': 0.17989, 'step_scale': 0.43498, 'max_changes': 1}
+
+=== Agent A replicate seed=101 rounds=24 gens=150 envs=8 procs=4 ===
+sealed test, initial learner: T=0.650  (re-evaluation noise: 0.040)
+round  1: rolled_back val_gain=+0.053  {'tourn': 1, 'sigma0': 0.45, 'p_node0': 0.15, 'jump_p': 0.15}  (confirm_regression)
+round  2: rolled_back val_gain=+0.000    (no_candidate_improved_on_training)
+  meta  2: improver {'weak_thr': 0.67721}  proposal-gain +0.008 -> +0.008  => rolled_back (no_advantage)
+round  3: rolled_back val_gain=-0.157  {'switch_mult': 5}  (validation_gain_below_margin)
+round  4: rolled_back val_gain=+0.046  {'pop': 16, 'cands': 19}  (confirm_regression)
+  meta  4: improver {'n_cand': 2}  proposal-gain +0.009 -> -0.046  => rolled_back (no_advantage)
+  sealed test after round 4: T=0.650
+round  5: retained    val_gain=+0.068  {'tourn': 1, 'sigma0': 0.45, 'p_node0': 0.15, 'jump_p': 0.15}  (confirmed)
+round  6: rolled_back val_gain=+0.000    (no_candidate_improved_on_training)
+  meta  6: improver {'topk': 1, 'margin': 0.01409}  proposal-gain -0.021 -> -0.021  => rolled_back (no_advantage)
+round  7: rolled_back val_gain=+0.006  {'init_scale': 1.73285}  (validation_gain_below_margin)
+round  8: rolled_back val_gain=+0.000    (no_candidate_improved_on_training)
+  meta  8: improver {'step_scale': 0.89874}  proposal-gain +0.046 -> +0.041  => rolled_back (no_advantage)
+  sealed test after round 8: T=0.704
+round  9: retained    val_gain=+0.059  {'p_op0': 0.17976}  (confirmed)
+round 10: rolled_back val_gain=+0.066  {'meta_p': 0.37056}  (confirm_regression)
+  meta  10: improver {'max_changes': 3}  proposal-gain -0.018 -> -0.018  => rolled_back (no_advantage)
+round 11: rolled_back val_gain=-0.105  {'weight_p': 0.3939, 'protect': 119}  (validation_gain_below_margin)
+round 12: rolled_back val_gain=+0.005  {'switch_mult': 6, 'protect': 150, 'p_space': 0.1}  (validation_gain_below_margin)
+  meta  12: improver {'max_changes': 3}  proposal-gain +0.060 -> +0.040  => rolled_back (no_advantage)
+  sealed test after round 12: T=0.712
+round 13: rolled_back val_gain=-0.083  {'sigma0': 0.60361}  (validation_gain_below_margin)
+round 14: retained    val_gain=+0.052  {'pop': 8, 'refine': 2, 'cands': 24}  (confirmed)
+  meta  14: improver {'step_scale': 0.41619}  proposal-gain +0.018 -> +0.018  => rolled_back (no_advantage)
+round 15: rolled_back val_gain=-0.034  {'init_scale': 0.85079}  (validation_gain_below_margin)
+round 16: rolled_back val_gain=+0.006  {'protect': 95}  (validation_gain_below_margin)
+  meta  16: improver {'margin': 0.00949, 'topk': 3}  proposal-gain +0.016 -> +0.016  => rolled_back (no_advantage)
+  sealed test after round 16: T=0.726
+round 17: rolled_back val_gain=-0.035  {'refine': 3, 'cands': 20}  (validation_gain_below_margin)
+round 18: rolled_back val_gain=-0.028  {'jump_p': 0.28482}  (validation_gain_below_margin)
+  meta  18: improver {'margin': 0.00609, 'n_cand': 2}  proposal-gain +0.025 -> -0.050  => rolled_back (no_advantage)
+round 19: rolled_back val_gain=-0.007  {'jump_p': 0.11177}  (validation_gain_below_margin)
+round 20: rolled_back val_gain=+0.000    (no_candidate_improved_on_training)
+  meta  20: improver {'max_changes': 3, 'weak_thr': 0.52398}  proposal-gain +0.013 -> +0.013  => rolled_back (no_advantage)
+  sealed test after round 20: T=0.726
+round 21: rolled_back val_gain=+0.000    (no_candidate_improved_on_training)
+round 22: rolled_back val_gain=+0.000    (no_candidate_improved_on_training)
+  meta  22: improver {'margin': 0.00562, 'step_scale': 0.57948}  proposal-gain +0.070 -> +0.093  => retained (replicated)
+round 23: rolled_back val_gain=-0.008  {'refine': 3, 'cands': 21}  (validation_gain_below_margin)
+round 24: rolled_back val_gain=-0.086  {'tourn': 2}  (validation_gain_below_margin)
+  meta  24: improver {'combine': 1}  proposal-gain +0.040 -> +0.040  => rolled_back (no_advantage)
+
+=== RESULT (sealed physics environments never used for any decision) ===
+mean T: 0.650 -> 0.726   change +0.076  95% CI [-0.016, +0.173]   noise floor 0.040
+  fall      0.99 -> 0.99
+  drop      0.54 -> 0.49
+  gravity   0.67 -> 0.72
+  pendulum  0.44 -> 0.52
+  orbit     0.61 -> 0.91
+learner changes retained 3, rolled back 21; improver changes retained 1, rolled back 11
+auditor rejections: {'no_change': 7, 'confirm_regression': 3}
+learner spec changes vs. start: {'cands': 24, 'pop': 8, 'refine': 2, 'sigma0': 0.45, 'p_node0': 0.15, 'p_op0': 0.17976, 'jump_p': 0.15, 'tourn': 1}
+improver spec changes vs. start: {'step_scale': 0.57948, 'margin': 0.00562}
+
+=== Agent A replicate seed=102 rounds=24 gens=150 envs=8 procs=4 ===
+sealed test, initial learner: T=0.650  (re-evaluation noise: 0.040)
+round  1: rolled_back val_gain=+0.053  {'tourn': 1, 'sigma0': 0.45, 'p_node0': 0.15, 'jump_p': 0.15}  (confirm_regression)
+round  2: rolled_back val_gain=+0.000    (no_candidate_improved_on_training)
+  meta  2: improver {'margin': 0.01193, 'weak_thr': 0.9}  proposal-gain +0.041 -> +0.041  => rolled_back (no_advantage)
+round  3: rolled_back val_gain=-0.053  {'refine': 6, 'cands': 12}  (validation_gain_below_margin)
+round  4: rolled_back val_gain=+0.054  {'tourn': 1, 'sigma0': 0.45, 'p_node0': 0.15, 'jump_p': 0.15}  (confirm_regression)
+  meta  4: improver {'p_explore': 0.67129, 'weak_thr': 0.33811}  proposal-gain -0.010 -> -0.010  => rolled_back (no_advantage)
+  sealed test after round 4: T=0.650
+round  5: rolled_back val_gain=+0.177  {'tourn': 1, 'sigma0': 0.6, 'p_node0': 0.2, 'jump_p': 0.2}  (confirm_regression)
+round  6: rolled_back val_gain=+0.000    (no_candidate_improved_on_training)
+  meta  6: improver {'max_changes': 1}  proposal-gain -0.098 -> -0.061  => retained (replicated)
+round  7: rolled_back val_gain=-0.131  {'tourn': 1, 'sigma0': 0.6, 'p_node0': 0.2, 'jump_p': 0.2}  (validation_gain_below_margin)
+round  8: rolled_back val_gain=+0.000    (no_candidate_improved_on_training)
+  meta  8: improver {'max_changes': 1, 'margin': 0.0342}  proposal-gain +0.046 -> +0.046  => rolled_back (no_advantage)
+  sealed test after round 8: T=0.650
+round  9: rolled_back val_gain=+0.003  {'tourn': 1, 'sigma0': 0.6, 'p_node0': 0.2, 'jump_p': 0.2}  (validation_gain_below_margin)
+round 10: retained    val_gain=+0.066  {'extra_ops': ['cube']}  (confirmed)
+  meta  10: improver {'combine': 1, 'weak_thr': 0.84704}  proposal-gain +0.024 -> +0.024  => rolled_back (no_advantage)
+round 11: rolled_back val_gain=-0.034  {'meta_p': 0.18577}  (validation_gain_below_margin)
+round 12: rolled_back val_gain=-0.031  {'p_conn0': 0.14939}  (validation_gain_below_margin)
+  meta  12: improver {'topk': 3, 'margin': 0.01421}  proposal-gain +0.018 -> +0.018  => rolled_back (no_advantage)
+  sealed test after round 12: T=0.696
+round 13: rolled_back val_gain=+0.000    (no_candidate_improved_on_training)
+round 14: rolled_back val_gain=-0.000  {'p_node0': 0.13505}  (validation_gain_below_margin)
+  meta  14: improver {'margin': 0.00789}  proposal-gain +0.074 -> +0.074  => rolled_back (no_advantage)
+round 15: retained    val_gain=+0.043  {'tourn': 1, 'sigma0': 0.45, 'p_node0': 0.15, 'jump_p': 0.15}  (confirmed)
+round 16: rolled_back val_gain=+0.000    (no_candidate_improved_on_training)
+  meta  16: improver {'n_cand': 5, 'topk': 3}  proposal-gain -0.027 -> +0.003  => retained (replicated)
+  sealed test after round 16: T=0.722
+round 17: rolled_back val_gain=+0.031  {'meta_p': 0.23508}  (confirm_regression)
+round 18: rolled_back val_gain=+0.047  {'p_op0': 0.22628}  (confirm_regression)
+  meta  18: improver {'step_scale': 0.93299, 'max_changes': 2}  proposal-gain -0.007 -> +0.004  => retained (replicated)
+round 19: rolled_back val_gain=-0.043  {'refine': 1}  (validation_gain_below_margin)
+round 20: rolled_back val_gain=+0.000    (no_candidate_improved_on_training)
+  meta  20: improver {'weak_thr': 0.9, 'step_scale': 0.98198}  proposal-gain +0.004 -> -0.106  => rolled_back (no_advantage)
+  sealed test after round 20: T=0.722
+round 21: rolled_back val_gain=-0.065  {'p_space': 0.08194}  (validation_gain_below_margin)
+round 22: retained    val_gain=+0.060  {'switch_mult': 6, 'protect': 150, 'p_space': 0.09665}  (confirmed)
+  meta  22: improver {'combine': 1}  proposal-gain +0.022 -> +0.022  => rolled_back (no_advantage)
+round 23: rolled_back val_gain=+0.014  {'switch_mult': 5}  (confirm_regression)
+round 24: rolled_back val_gain=+0.000    (no_candidate_improved_on_training)
+  meta  24: improver {'n_cand': 6}  proposal-gain -0.005 -> -0.005  => rolled_back (no_advantage)
+
+=== RESULT (sealed physics environments never used for any decision) ===
+mean T: 0.650 -> 0.678   change +0.028  95% CI [-0.083, +0.139]   noise floor 0.040
+  fall      0.99 -> 0.99
+  drop      0.54 -> 0.54
+  gravity   0.67 -> 0.56
+  pendulum  0.44 -> 0.56
+  orbit     0.61 -> 0.74
+learner changes retained 3, rolled back 21; improver changes retained 3, rolled back 9
+auditor rejections: {'confirm_regression': 6, 'no_change': 13}
+learner spec changes vs. start: {'protect': 150, 'sigma0': 0.45, 'p_node0': 0.15, 'p_space': 0.09665, 'switch_mult': 6, 'jump_p': 0.15, 'tourn': 1, 'extra_ops': ['cube']}
+improver spec changes vs. start: {'n_cand': 5, 'step_scale': 0.93299, 'topk': 3}
+
+=== OVERNIGHT AGGREGATE ===
+replicates: 3
+mean sealed-test change: +0.0372
+replicate SD: 0.0352
+Results: /root/Scratch-rsi/overnight_agent_a

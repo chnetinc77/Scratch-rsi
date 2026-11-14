@@ -1,0 +1,261 @@
+nohup: ignoring input
+conditions ['C0', 'C1'], 4 seeds, budget 2400 evaluations per loop, start = the seed learner
+
+=== loop C0 seed 2 ===
+sealed test, starting learner: T=0.647 (re-evaluation noise 0.070)
+gen   1: parent e00041  rolled_back (confirm_regression)  ['sigma_mult:wrap']  champion e00041
+gen   2: parent e00041  rolled_back (nothing_improved_on_training)    champion e00041
+gen   3: parent e00041  rolled_back (validation_gain_below_margin)  ['params:param']  champion e00041
+gen   4: parent e00041  rolled_back (validation_gain_below_margin)  ['params:param']  champion e00041
+gen   5: parent e00041  rolled_back (confirm_regression)  ['pset_mult:const']  champion e00041
+gen   6: parent e00041  rolled_back (confirm_regression)  ['wstep:const']  champion e00041
+gen   7: parent e00041  rolled_back (validation_gain_below_margin)  ['tourn:wrap']  champion e00041
+gen   8: parent e00041  rolled_back (validation_gain_below_margin)  ['refine:const']  champion e00041
+gen   9: parent e00041  rolled_back (confirm_regression)  ['params:param']  champion e00041
+gen  10: parent e00041  rolled_back (confirm_family_collapse)  ['sigma_mult:subtree']  champion e00041
+gen  11: parent e00041  rolled_back (confirm_regression)  ['wstep:const']  champion e00041
+gen  12: parent e00041  rolled_back (validation_gain_below_margin)  ['pconn_mult:subtree']  champion e00041
+gen  13: parent e00041  rolled_back (validation_gain_below_margin)  ['pconn_mult:subtree']  champion e00041
+gen  14: parent e00041  rolled_back (validation_gain_below_margin)  ['refine:wrap']  champion e00041
+gen  15: parent e00041  rolled_back (confirm_regression)  ['pnode_mult:wrap']  champion e00041
+gen  16: parent e00041  rolled_back (nothing_improved_on_training)    champion e00041
+gen  17: parent e00041  retained    (confirmed)  ['params:param']  champion 20b41e
+gen  18: parent e00041  rolled_back (confirm_regression)  ['wstep:wrap']  champion 20b41e
+gen  19: parent 20b41e  rolled_back (validation_gain_below_margin)  ['refine:wrap']  champion 20b41e
+gen  20: parent e00041  retained    (confirmed)  ['params:param']  champion 20b41e
+gen  21: parent 4ff41d  rolled_back (validation_gain_below_margin)  ['params:param']  champion 20b41e
+gen  22: parent 4ff41d  rolled_back (validation_gain_below_margin)  ['pnode_mult:wrap']  champion 20b41e
+gen  23: parent 4ff41d  rolled_back (validation_gain_below_margin)  ['params:param']  champion 20b41e
+gen  24: parent e00041  rolled_back (nothing_improved_on_training)    champion 20b41e
+gen  25: parent 20b41e  rolled_back (validation_gain_below_margin)  ['tourn:subtree']  champion 20b41e
+gen  26: parent 20b41e  rolled_back (nothing_improved_on_training)    champion 20b41e
+gen  27: parent 4ff41d  rolled_back (validation_gain_below_margin)  ['wstep:delete']  champion 20b41e
+gen  28: parent 20b41e  retained    (confirmed)  ['pconn_mult:const']  champion f25041
+gen  29: parent f25041  retained    (confirmed)  ['sigma_mult:wrap']  champion e10550
+gen  30: parent f25041  rolled_back (validation_gain_below_margin)  ['wstep:wrap']  champion e10550
+gen  31: parent e10550  rolled_back (validation_gain_below_margin)  ['refine:const']  champion e10550
+gen  32: parent f25041  rolled_back (validation_gain_below_margin)  ['wstep:subtree']  champion e10550
+gen  33: parent e10550  rolled_back (validation_gain_below_margin)  ['pset_mult:const']  champion e10550
+compute budget reached (2440 evaluations)
+
+================ RSI EXPERIMENT REPORT ================
+learner generations: 33   retained 4   rolled back 29
+meta generations (edits to the improver): 0   retained 0   rolled back 0
+archive: 5 learner versions, 1 improver versions, 164 experiments logged
+
+sealed test (never used for decisions), 'noise floor' 0.070:
+  seed learner                  T=0.647
+
+hypotheses: 164 tested, 4 supported (validated and audited), 124 refuted; predicted-vs-observed gain correlation 0.35
+
+improver lineage (quality = gain of the proposals an improver generates on fresh held-out envs):
+
+current improver differs from the seed improver in: nothing
+champion learner differs from the seed learner in: ['sigma_mult = (1 + stag)', 'pconn_mult = 1.07', 'param p_node0 = 0.10744073675666838']
+rejections: {'confirm_regression': 7, 'nothing_improved_on_training': 4, 'validation_gain_below_margin': 17, 'confirm_family_collapse': 1}
+improver edits skipped before any compute because they changed nothing: 0
+edit types with the best evidence so far: [('L:wstep:wrap', 0.021, 6), ('L:pconn_mult:const', 0.012, 5), ('L:wstep:const', 0.006, 9), ('L:tourn:const', 0.004, 5), ('L:sigma_mult:wrap', 0.0, 4)]
+immutable code unchanged: True
+--> C0 seed 2: champion test T 0.668 -> 0.658  (gain -0.010)
+
+=== loop C1 seed 2 ===
+sealed test, starting learner: T=0.647 (re-evaluation noise 0.070)
+gen   1: parent e00041  rolled_back (validation_gain_below_margin)  ['pconn_mult:const']  champion e00041
+gen   2: parent e00041  rolled_back (nothing_improved_on_training)    champion e00041
+gen   3: parent e00041  rolled_back (confirm_regression)  ['pset_mult:subtree']  champion e00041
+gen   4: parent e00041  rolled_back (validation_gain_below_margin)  ['params:param']  champion e00041
+gen   5: parent e00041  rolled_back (confirm_regression)  ['refine:const']  champion e00041
+gen   6: parent e00041  rolled_back (confirm_regression)  ['wstep:const']  champion e00041
+gen   7: parent e00041  rolled_back (nothing_improved_on_training)    champion e00041
+gen   8: parent e00041  rolled_back (validation_gain_below_margin)  ['pconn_mult:subtree']  champion e00041
+gen   9: parent e00041  rolled_back (confirm_regression)  ['params:param']  champion e00041
+gen  10: parent e00041  retained    (confirmed)  ['wstep:subtree']  champion 5d568f
+gen  11: parent 5d568f  rolled_back (nothing_improved_on_training)    champion 5d568f
+gen  12: parent 5d568f  rolled_back (nothing_improved_on_training)    champion 5d568f
+gen  13: parent 5d568f  retained    (confirmed)  ['tourn:subtree']  champion d590eb
+gen  14: parent d590eb  rolled_back (confirm_regression)  ['wstep:const']  champion d590eb
+gen  15: parent d590eb  rolled_back (confirm_regression)  ['sigma_mult:subtree']  champion d590eb
+gen  16: parent 5d568f  retained    (confirmed)  ['refine:const']  champion d590eb
+gen  17: parent 5d568f  rolled_back (validation_gain_below_margin)  ['params:param']  champion d590eb
+gen  18: parent e00041  retained    (confirmed)  ['pconn_mult:subtree']  champion d590eb
+gen  19: parent d590eb  rolled_back (nothing_improved_on_training)    champion d590eb
+gen  20: parent d590eb  rolled_back (nothing_improved_on_training)    champion d590eb
+gen  21: parent e0aad4  rolled_back (nothing_improved_on_training)    champion d590eb
+gen  22: parent e0aad4  rolled_back (validation_gain_below_margin)  ['wstep:op_swap']  champion d590eb
+gen  23: parent ac64b7  rolled_back (validation_gain_below_margin)  ['params:param']  champion d590eb
+gen  24: parent e00041  rolled_back (nothing_improved_on_training)    champion d590eb
+gen  25: parent d590eb  rolled_back (nothing_improved_on_training)    champion d590eb
+gen  26: parent d590eb  retained    (confirmed)  ['pnode_mult:subtree']  champion 3d12ba
+gen  27: parent 3d12ba  rolled_back (nothing_improved_on_training)    champion 3d12ba
+gen  28: parent e0aad4  rolled_back (nothing_improved_on_training)    champion 3d12ba
+gen  29: parent 3d12ba  retained    (confirmed)  ['refine:const']  champion e3ad6b
+gen  30: parent ac64b7  rolled_back (nothing_improved_on_training)    champion e3ad6b
+gen  31: parent e3ad6b  retained    (confirmed)  ['pconn_mult:const']  champion 99c3c9
+gen  32: parent 3d12ba  rolled_back (nothing_improved_on_training)    champion 99c3c9
+gen  33: parent 99c3c9  rolled_back (validation_gain_below_margin)  ['params:param']  champion 99c3c9
+gen  34: parent 3d12ba  rolled_back (validation_gain_below_margin)  ['pset_mult:subtree']  champion 99c3c9
+compute budget reached (2424 evaluations)
+
+================ RSI EXPERIMENT REPORT ================
+learner generations: 34   retained 7   rolled back 27
+meta generations (edits to the improver): 0   retained 0   rolled back 0
+archive: 8 learner versions, 1 improver versions, 169 experiments logged
+
+sealed test (never used for decisions), 'noise floor' 0.070:
+  seed learner                  T=0.647
+
+hypotheses: 169 tested, 7 supported (validated and audited), 142 refuted; predicted-vs-observed gain correlation 0.12
+
+improver lineage (quality = gain of the proposals an improver generates on fresh held-out envs):
+
+current improver differs from the seed improver in: nothing
+champion learner differs from the seed learner in: ['wstep = ((scale * (min(0.507, (-0.601 * -2.46)) + 0.5)) * z)', 'pnode_mult = stag', 'pconn_mult = 0.481', 'tourn = (1.02 / -0.974)', 'refine = 3.62']
+rejections: {'validation_gain_below_margin': 8, 'nothing_improved_on_training': 13, 'confirm_regression': 6}
+improver edits skipped before any compute because they changed nothing: 0
+edit types with the best evidence so far: [('L:tourn:subtree', 0.027, 2), ('L:refine:const', 0.022, 10), ('L:pconn_mult:wrap', 0.018, 5), ('L:pconn_mult:const', 0.002, 9), ('L:sigma_mult:subtree', 0.0, 2)]
+immutable code unchanged: True
+--> C1 seed 2: champion test T 0.668 -> 0.715  (gain +0.047)
+
+=== loop C1 seed 3 ===
+sealed test, starting learner: T=0.647 (re-evaluation noise 0.070)
+gen   1: parent e00041  rolled_back (confirm_regression)  ['params:param']  champion e00041
+gen   2: parent e00041  rolled_back (nothing_improved_on_training)    champion e00041
+gen   3: parent e00041  rolled_back (validation_gain_below_margin)  ['pset_mult:subtree']  champion e00041
+gen   4: parent e00041  rolled_back (validation_gain_below_margin)  ['sigma_mult:subtree']  champion e00041
+gen   5: parent e00041  rolled_back (nothing_improved_on_training)    champion e00041
+gen   6: parent e00041  rolled_back (nothing_improved_on_training)    champion e00041
+gen   7: parent e00041  rolled_back (validation_gain_below_margin)  ['pset_mult:const']  champion e00041
+gen   8: parent e00041  rolled_back (validation_gain_below_margin)  ['tourn:subtree']  champion e00041
+gen   9: parent e00041  rolled_back (validation_gain_below_margin)  ['sigma_mult:subtree']  champion e00041
+gen  10: parent e00041  rolled_back (confirm_regression)  ['wstep:op_swap']  champion e00041
+gen  11: parent e00041  rolled_back (confirm_regression)  ['params:param']  champion e00041
+gen  12: parent e00041  retained    (confirmed)  ['params:param']  champion a7f922
+gen  13: parent a7f922  rolled_back (validation_gain_below_margin)  ['params:param']  champion a7f922
+gen  14: parent a7f922  retained    (confirmed)  ['sigma_mult:subtree']  champion d4d032
+gen  15: parent a7f922  rolled_back (confirm_regression)  ['wstep:subtree']  champion d4d032
+gen  16: parent e00041  rolled_back (nothing_improved_on_training)    champion d4d032
+gen  17: parent e00041  rolled_back (nothing_improved_on_training)    champion d4d032
+gen  18: parent d4d032  rolled_back (validation_gain_below_margin)  ['pconn_mult:wrap']  champion d4d032
+gen  19: parent d4d032  rolled_back (nothing_improved_on_training)    champion d4d032
+gen  20: parent d4d032  rolled_back (validation_gain_below_margin)  ['pnode_mult:wrap']  champion d4d032
+gen  21: parent e00041  rolled_back (nothing_improved_on_training)    champion d4d032
+gen  22: parent e00041  rolled_back (confirm_regression)  ['pconn_mult:wrap']  champion d4d032
+gen  23: parent e00041  rolled_back (nothing_improved_on_training)    champion d4d032
+gen  24: parent d4d032  rolled_back (validation_gain_below_margin)  ['pset_mult:wrap']  champion d4d032
+gen  25: parent e00041  rolled_back (confirm_regression)  ['wstep:const']  champion d4d032
+gen  26: parent a7f922  rolled_back (nothing_improved_on_training)    champion d4d032
+gen  27: parent a7f922  rolled_back (nothing_improved_on_training)    champion d4d032
+gen  28: parent e00041  rolled_back (validation_gain_below_margin)  ['sigma_mult:subtree']  champion d4d032
+gen  29: parent e00041  rolled_back (validation_gain_below_margin)  ['params:param']  champion d4d032
+gen  30: parent e00041  rolled_back (nothing_improved_on_training)    champion d4d032
+gen  31: parent d4d032  rolled_back (nothing_improved_on_training)    champion d4d032
+gen  32: parent d4d032  rolled_back (validation_gain_below_margin)  ['pset_mult:wrap']  champion d4d032
+gen  33: parent d4d032  rolled_back (confirm_regression)  ['tourn:const']  champion d4d032
+gen  34: parent d4d032  rolled_back (confirm_regression)  ['pset_mult:subtree']  champion d4d032
+gen  35: parent d4d032  rolled_back (confirm_family_collapse)  ['pnode_mult:const']  champion d4d032
+compute budget reached (2400 evaluations)
+
+================ RSI EXPERIMENT REPORT ================
+learner generations: 35   retained 2   rolled back 33
+meta generations (edits to the improver): 0   retained 0   rolled back 0
+archive: 3 learner versions, 1 improver versions, 173 experiments logged
+
+sealed test (never used for decisions), 'noise floor' 0.070:
+  seed learner                  T=0.647
+
+hypotheses: 173 tested, 2 supported (validated and audited), 143 refuted; predicted-vs-observed gain correlation 0.21
+
+improver lineage (quality = gain of the proposals an improver generates on fresh held-out envs):
+
+current improver differs from the seed improver in: nothing
+champion learner differs from the seed learner in: ['sigma_mult = (neg(1.04) * (r2 if stag>0 else r2))', 'param switch_mult = 8']
+rejections: {'confirm_regression': 8, 'nothing_improved_on_training': 12, 'validation_gain_below_margin': 12, 'confirm_family_collapse': 1}
+improver edits skipped before any compute because they changed nothing: 0
+edit types with the best evidence so far: [('L:pnode_mult:subtree', 0.013, 7), ('L:sigma_mult:subtree', 0.012, 8), ('L:refine:wrap', 0.011, 3), ('L:pconn_mult:wrap', 0.01, 6), ('L:tourn:const', 0.004, 7)]
+immutable code unchanged: True
+--> C1 seed 3: champion test T 0.668 -> 0.722  (gain +0.054)
+
+=== loop C0 seed 3 ===
+sealed test, starting learner: T=0.647 (re-evaluation noise 0.070)
+gen   1: parent e00041  retained    (confirmed)  ['pconn_mult:const']  champion 8bed77
+gen   2: parent e00041  rolled_back (nothing_improved_on_training)    champion 8bed77
+gen   3: parent 8bed77  rolled_back (confirm_regression)  ['pconn_mult:subtree']  champion 8bed77
+gen   4: parent e00041  rolled_back (confirm_family_collapse)  ['pset_mult:wrap']  champion 8bed77
+gen   5: parent e00041  rolled_back (confirm_regression)  ['pset_mult:const']  champion 8bed77
+gen   6: parent 8bed77  rolled_back (validation_gain_below_margin)  ['params:param']  champion 8bed77
+gen   7: parent 8bed77  rolled_back (nothing_improved_on_training)    champion 8bed77
+gen   8: parent 8bed77  rolled_back (confirm_family_collapse)  ['tourn:wrap']  champion 8bed77
+gen   9: parent 8bed77  rolled_back (nothing_improved_on_training)    champion 8bed77
+gen  10: parent 8bed77  rolled_back (nothing_improved_on_training)    champion 8bed77
+gen  11: parent e00041  rolled_back (confirm_regression)  ['wstep:const']  champion 8bed77
+gen  12: parent e00041  retained    (confirmed)  ['params:param']  champion 8bed77
+gen  13: parent a7f922  rolled_back (confirm_regression)  ['refine:wrap']  champion 8bed77
+gen  14: parent a7f922  rolled_back (confirm_regression)  ['pnode_mult:subtree']  champion 8bed77
+gen  15: parent 8bed77  rolled_back (confirm_regression)  ['wstep:wrap']  champion 8bed77
+gen  16: parent e00041  rolled_back (nothing_improved_on_training)    champion 8bed77
+gen  17: parent e00041  rolled_back (validation_gain_below_margin)  ['wstep:subtree']  champion 8bed77
+gen  18: parent 8bed77  rolled_back (nothing_improved_on_training)    champion 8bed77
+gen  19: parent 8bed77  rolled_back (validation_gain_below_margin)  ['pset_mult:subtree']  champion 8bed77
+gen  20: parent a7f922  retained    (confirmed)  ['sigma_mult:wrap']  champion 8bed77
+gen  21: parent 8bed77  rolled_back (confirm_regression)  ['pset_mult:wrap']  champion 8bed77
+gen  22: parent e00041  rolled_back (validation_gain_below_margin)  ['pnode_mult:wrap']  champion 8bed77
+gen  23: parent e00041  rolled_back (nothing_improved_on_training)    champion 8bed77
+gen  24: parent cda979  rolled_back (validation_gain_below_margin)  ['sigma_mult:subtree']  champion 8bed77
+gen  25: parent e00041  rolled_back (confirm_regression)  ['refine:const']  champion 8bed77
+gen  26: parent a7f922  retained    (confirmed)  ['refine:wrap']  champion e544b4
+gen  27: parent 8bed77  rolled_back (validation_gain_below_margin)  ['pnode_mult:subtree']  champion e544b4
+gen  28: parent e00041  rolled_back (confirm_regression)  ['pset_mult:subtree']  champion e544b4
+gen  29: parent 8bed77  rolled_back (nothing_improved_on_training)    champion e544b4
+gen  30: parent e00041  rolled_back (validation_gain_below_margin)  ['wstep:wrap']  champion e544b4
+gen  31: parent cda979  retained    (confirmed)  ['tourn:subtree']  champion f52897
+gen  32: parent e544b4  rolled_back (nothing_improved_on_training)    champion f52897
+compute budget reached (2440 evaluations)
+
+================ RSI EXPERIMENT REPORT ================
+learner generations: 32   retained 5   rolled back 27
+meta generations (edits to the improver): 0   retained 0   rolled back 0
+archive: 6 learner versions, 1 improver versions, 160 experiments logged
+
+sealed test (never used for decisions), 'noise floor' 0.070:
+  seed learner                  T=0.647
+
+hypotheses: 160 tested, 5 supported (validated and audited), 107 refuted; predicted-vs-observed gain correlation 0.18
+
+improver lineage (quality = gain of the proposals an improver generates on fresh held-out envs):
+
+current improver differs from the seed improver in: nothing
+champion learner differs from the seed learner in: ['sigma_mult = log(1)', 'tourn = log(log(0.578))', 'param switch_mult = 8']
+rejections: {'nothing_improved_on_training': 9, 'confirm_regression': 9, 'confirm_family_collapse': 2, 'validation_gain_below_margin': 7}
+improver edits skipped before any compute because they changed nothing: 0
+edit types with the best evidence so far: [('L:sigma_mult:op_swap', 0.092, 1), ('L:refine:const', 0.04, 5), ('L:pset_mult:subtree', 0.011, 6), ('L:sigma_mult:subtree', 0.01, 10), ('L:pset_mult:const', -0.001, 6)]
+immutable code unchanged: True
+--> C0 seed 3: champion test T 0.668 -> 0.712  (gain +0.044)
+
+all loops finished
+
+9 finished loops
+
+condition  loops  gain in test T per loop                  mean gain   learner/meta gens   improver edits kept
+C0           4    +0.008 -0.005 -0.010 +0.044             +0.009       32/  0              0
+C1           4    +0.047 +0.072 +0.047 +0.054             +0.055       34/  0              0
+C3           1    +0.046                                  +0.046       24/  4              1
+
+CAUTION: the confidence intervals below bootstrap over test ENVIRONMENTS only. They do not include
+loop-to-loop (seed) variation, so with few loops they are over-confident. The loop-level p-value is the
+conservative check (each loop is one observation; with 2 loops per group the smallest possible p is 0.33).
+
+paired comparisons over the fresh test environments (bootstrap over environments, loop seeds averaged):
+  richer substrate        (C1 - C0): +0.046   95% CI [+0.026, +0.066]   -> better   | loop-level permutation p = 0.03 (4 vs 4 loops)
+  full system vs v1 setting (C3 - C0): +0.037   95% CI [+0.012, +0.062]   -> better   | loop-level permutation p = 0.20 (1 vs 4 loops)
+
+offline replay score vs measured improver-quality change: correlation -0.45 over 16 candidates
+
+  C0 seed 0: gain +0.008   champion uses state features: no   changes: ['sigma_mult = 0.551', 'pset_mult = (1 * fit)']   improver changes: none
+  C0 seed 1: gain -0.005   champion uses state features: no   changes: ['sigma_mult = min(1, -1.13)', 'pnode_mult = 1.86', 'param p_conn0 = 0.18632745682567137', 'param parsimony = 0.0019485293584591468']   improver changes: none
+  C0 seed 2: gain -0.010   champion uses state features: no   changes: ['sigma_mult = (1 + stag)', 'pconn_mult = 1.07', 'param p_node0 = 0.10744073675666838']   improver changes: none
+  C0 seed 3: gain +0.044   champion uses state features: no   changes: ['sigma_mult = log(1)', 'tourn = log(log(0.578))', 'param switch_mult = 8']   improver changes: none
+  C1 seed 0: gain +0.047   champion uses state features: no   changes: ['tourn = min(2, stag)', 'param p_op0 = 0.23069686888161384']   improver changes: none
+  C1 seed 1: gain +0.072   champion uses state features: no   changes: ['sigma_mult = -1.14', 'pnode_mult = 1.2', 'tourn = max((gen if 3.03>0 else -2.54), (spread / -0.798))']   improver changes: none
+  C1 seed 2: gain +0.047   champion uses state features: no   changes: ['wstep = ((scale * (min(0.507, (-0.601 * -2.46)) + 0.5)) * z)', 'pnode_mult = stag', 'pconn_mult = 0.481', 'tourn = (1.02 / -0.974)', 'refine = 3.62']   improver changes: none
+  C1 seed 3: gain +0.054   champion uses state features: YES   changes: ['sigma_mult = (neg(1.04) * (r2 if stag>0 else r2))', 'param switch_mult = 8']   improver changes: none
+  C3 seed 0: gain +0.046   champion uses state features: no   changes: ['pconn_mult = (1 / 1.25)', 'param jump_p = 0.08637458750571432']   improver changes: ['etype = ((k_mean / 0) + (k_succ * 0))']

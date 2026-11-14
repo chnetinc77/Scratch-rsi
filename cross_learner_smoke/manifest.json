@@ -1,0 +1,45 @@
+{
+  "state_hash": "89050f59ea365124",
+  "source_hash": "126e8d850dc2985b",
+  "state_gen": 108,
+  "state_metagen": 27,
+  "seed_improver_hash": "c944eedb938b",
+  "self_modified_improver_hash": "3cec90fc0b5b",
+  "learner_panel": [
+    {
+      "name": "seed_learner",
+      "kind": "reference",
+      "hash": "71fd2e52c14b"
+    },
+    {
+      "name": "champion",
+      "kind": "evolved",
+      "hash": "a73f1a18e2a3"
+    },
+    {
+      "name": "archive_g10_120a4a",
+      "kind": "archive",
+      "hash": "120a4af6ab60"
+    },
+    {
+      "name": "unseen_init_1",
+      "kind": "unseen_initialisation",
+      "hash": "57edfc0c7d56"
+    }
+  ],
+  "settings": {
+    "state": "rsi_evo",
+    "out": "cross_learner_smoke",
+    "hours": 0.0,
+    "max_reps": 1,
+    "seed": 481516,
+    "procs": 2,
+    "gens": 2,
+    "n_env": 2,
+    "q_m": 2,
+    "archive_learners": 1,
+    "unseen_learners": 1,
+    "fresh": false
+  },
+  "frozen_knowledge_hash": "9fbb79fdccc0a81f"
+}

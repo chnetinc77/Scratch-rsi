@@ -1,0 +1,249 @@
+{
+  "manifest": {
+    "state_hash": "89050f59ea365124",
+    "source_hash": "126e8d850dc2985b",
+    "state_gen": 108,
+    "state_metagen": 27,
+    "seed_improver_hash": "c944eedb938b",
+    "self_modified_improver_hash": "3cec90fc0b5b",
+    "learner_panel": [
+      {
+        "name": "seed_learner",
+        "kind": "reference",
+        "hash": "71fd2e52c14b"
+      },
+      {
+        "name": "champion",
+        "kind": "evolved",
+        "hash": "a73f1a18e2a3"
+      },
+      {
+        "name": "archive_g10_120a4a",
+        "kind": "archive",
+        "hash": "120a4af6ab60"
+      },
+      {
+        "name": "unseen_init_1",
+        "kind": "unseen_initialisation",
+        "hash": "57edfc0c7d56"
+      }
+    ],
+    "settings": {
+      "state": "rsi_evo",
+      "out": "cross_learner_smoke",
+      "hours": 0.0,
+      "max_reps": 1,
+      "seed": 481516,
+      "procs": 2,
+      "gens": 2,
+      "n_env": 2,
+      "q_m": 2,
+      "archive_learners": 1,
+      "unseen_learners": 1,
+      "fresh": false
+    },
+    "frozen_knowledge_hash": "9fbb79fdccc0a81f"
+  },
+  "completed_learner_batches": 12,
+  "unique_replicates": 1,
+  "elapsed_hours": 0.0009337340460883246,
+  "runner_evaluations": 80,
+  "summary": {
+    "archive.mean_gain": {
+      "original_mean": 0.032606521221889694,
+      "modified_mean": 0.03453298820347586,
+      "paired_difference_mean": 0.0019264669815861682,
+      "n_learners": 1,
+      "n_batches": 3,
+      "learner_cluster_bootstrap_95ci": null,
+      "ci_note": "Only one learner identity in this category; no cross-learner CI is estimable."
+    },
+    "archive.median_gain": {
+      "original_mean": 0.032606521221889694,
+      "modified_mean": 0.03453298820347586,
+      "paired_difference_mean": 0.0019264669815861682,
+      "n_learners": 1,
+      "n_batches": 3,
+      "learner_cluster_bootstrap_95ci": null,
+      "ci_note": "Only one learner identity in this category; no cross-learner CI is estimable."
+    },
+    "archive.positive_rate": {
+      "original_mean": 0.3333333333333333,
+      "modified_mean": 0.5,
+      "paired_difference_mean": 0.16666666666666669,
+      "n_learners": 1,
+      "n_batches": 3,
+      "learner_cluster_bootstrap_95ci": null,
+      "ci_note": "Only one learner identity in this category; no cross-learner CI is estimable."
+    },
+    "archive.top_half_mean": {
+      "original_mean": 0.07316918029050905,
+      "modified_mean": 0.07555565511645529,
+      "paired_difference_mean": 0.0023864748259462415,
+      "n_learners": 1,
+      "n_batches": 3,
+      "learner_cluster_bootstrap_95ci": null,
+      "ci_note": "Only one learner identity in this category; no cross-learner CI is estimable."
+    },
+    "archive.valid_fraction": {
+      "original_mean": 1.0,
+      "modified_mean": 1.0,
+      "paired_difference_mean": 0.0,
+      "n_learners": 1,
+      "n_batches": 3,
+      "learner_cluster_bootstrap_95ci": null,
+      "ci_note": "Only one learner identity in this category; no cross-learner CI is estimable."
+    },
+    "evolved.mean_gain": {
+      "original_mean": -0.027709421547933617,
+      "modified_mean": 0.006940133301928844,
+      "paired_difference_mean": 0.03464955484986246,
+      "n_learners": 1,
+      "n_batches": 3,
+      "learner_cluster_bootstrap_95ci": null,
+      "ci_note": "Only one learner identity in this category; no cross-learner CI is estimable."
+    },
+    "evolved.median_gain": {
+      "original_mean": -0.027709421547933617,
+      "modified_mean": 0.006940133301928844,
+      "paired_difference_mean": 0.03464955484986246,
+      "n_learners": 1,
+      "n_batches": 3,
+      "learner_cluster_bootstrap_95ci": null,
+      "ci_note": "Only one learner identity in this category; no cross-learner CI is estimable."
+    },
+    "evolved.positive_rate": {
+      "original_mean": 0.3333333333333333,
+      "modified_mean": 0.5,
+      "paired_difference_mean": 0.16666666666666669,
+      "n_learners": 1,
+      "n_batches": 3,
+      "learner_cluster_bootstrap_95ci": null,
+      "ci_note": "Only one learner identity in this category; no cross-learner CI is estimable."
+    },
+    "evolved.top_half_mean": {
+      "original_mean": 0.035382125897053536,
+      "modified_mean": 0.08027857274366612,
+      "paired_difference_mean": 0.044896446846612585,
+      "n_learners": 1,
+      "n_batches": 3,
+      "learner_cluster_bootstrap_95ci": null,
+      "ci_note": "Only one learner identity in this category; no cross-learner CI is estimable."
+    },
+    "evolved.valid_fraction": {
+      "original_mean": 1.0,
+      "modified_mean": 1.0,
+      "paired_difference_mean": 0.0,
+      "n_learners": 1,
+      "n_batches": 3,
+      "learner_cluster_bootstrap_95ci": null,
+      "ci_note": "Only one learner identity in this category; no cross-learner CI is estimable."
+    },
+    "reference.mean_gain": {
+      "original_mean": -0.02147473465279955,
+      "modified_mean": -0.0196147792466285,
+      "paired_difference_mean": 0.0018599554061710481,
+      "n_learners": 1,
+      "n_batches": 3,
+      "learner_cluster_bootstrap_95ci": null,
+      "ci_note": "Only one learner identity in this category; no cross-learner CI is estimable."
+    },
+    "reference.median_gain": {
+      "original_mean": -0.02147473465279955,
+      "modified_mean": -0.0196147792466285,
+      "paired_difference_mean": 0.0018599554061710481,
+      "n_learners": 1,
+      "n_batches": 3,
+      "learner_cluster_bootstrap_95ci": null,
+      "ci_note": "Only one learner identity in this category; no cross-learner CI is estimable."
+    },
+    "reference.positive_rate": {
+      "original_mean": 0.3333333333333333,
+      "modified_mean": 0.3333333333333333,
+      "paired_difference_mean": 0.0,
+      "n_learners": 1,
+      "n_batches": 3,
+      "learner_cluster_bootstrap_95ci": null,
+      "ci_note": "Only one learner identity in this category; no cross-learner CI is estimable."
+    },
+    "reference.top_half_mean": {
+      "original_mean": 0.02153591319387718,
+      "modified_mean": 0.02153591319387718,
+      "paired_difference_mean": 0.0,
+      "n_learners": 1,
+      "n_batches": 3,
+      "learner_cluster_bootstrap_95ci": null,
+      "ci_note": "Only one learner identity in this category; no cross-learner CI is estimable."
+    },
+    "reference.valid_fraction": {
+      "original_mean": 1.0,
+      "modified_mean": 1.0,
+      "paired_difference_mean": 0.0,
+      "n_learners": 1,
+      "n_batches": 3,
+      "learner_cluster_bootstrap_95ci": null,
+      "ci_note": "Only one learner identity in this category; no cross-learner CI is estimable."
+    },
+    "unseen_initialisation.mean_gain": {
+      "original_mean": -0.003256949194252948,
+      "modified_mean": -0.003256949194252948,
+      "paired_difference_mean": 0.0,
+      "n_learners": 1,
+      "n_batches": 3,
+      "learner_cluster_bootstrap_95ci": null,
+      "ci_note": "Only one learner identity in this category; no cross-learner CI is estimable."
+    },
+    "unseen_initialisation.median_gain": {
+      "original_mean": -0.003256949194252948,
+      "modified_mean": -0.003256949194252948,
+      "paired_difference_mean": 0.0,
+      "n_learners": 1,
+      "n_batches": 3,
+      "learner_cluster_bootstrap_95ci": null,
+      "ci_note": "Only one learner identity in this category; no cross-learner CI is estimable."
+    },
+    "unseen_initialisation.positive_rate": {
+      "original_mean": 0.3333333333333333,
+      "modified_mean": 0.3333333333333333,
+      "paired_difference_mean": 0.0,
+      "n_learners": 1,
+      "n_batches": 3,
+      "learner_cluster_bootstrap_95ci": null,
+      "ci_note": "Only one learner identity in this category; no cross-learner CI is estimable."
+    },
+    "unseen_initialisation.top_half_mean": {
+      "original_mean": 0.01761920474524657,
+      "modified_mean": 0.01761920474524657,
+      "paired_difference_mean": 0.0,
+      "n_learners": 1,
+      "n_batches": 3,
+      "learner_cluster_bootstrap_95ci": null,
+      "ci_note": "Only one learner identity in this category; no cross-learner CI is estimable."
+    },
+    "unseen_initialisation.valid_fraction": {
+      "original_mean": 1.0,
+      "modified_mean": 1.0,
+      "paired_difference_mean": 0.0,
+      "n_learners": 1,
+      "n_batches": 3,
+      "learner_cluster_bootstrap_95ci": null,
+      "ci_note": "Only one learner identity in this category; no cross-learner CI is estimable."
+    },
+    "family.fall.seed_original.mean_gain": {
+      "mean": -0.012252121812676884,
+      "n_batches": 12
+    },
+    "family.fall.self_modified.mean_gain": {
+      "mean": 0.009800778561787937,
+      "n_batches": 12
+    },
+    "family.drop.seed_original.mean_gain": {
+      "mean": 0.0023348297261286677,
+      "n_batches": 12
+    },
+    "family.drop.self_modified.mean_gain": {
+      "mean": -0.0005000820295263103,
+      "n_batches": 12
+    }
+  }
+}

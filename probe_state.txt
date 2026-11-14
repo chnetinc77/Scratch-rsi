@@ -1,0 +1,17 @@
+nohup: ignoring input
+P0 seed learner                            mean T 0.703
+P1 small steps, random parent              mean T 0.736
+P2 + success-rule steps (state)            mean T 0.747
+P3 + stagnation steps (stateless)          mean T 0.735
+P4 + success-driven structure (state)      mean T 0.752
+P5 v1 champion                             mean T 0.765
+
+=== paired differences over 45 fresh environments x 3 learner seeds ===
+small steps vs seed (the common finding)         +0.033  95% CI [-0.006, +0.075]  no detectable difference
+STATE success-rule vs matched stateless          +0.011  95% CI [-0.021, +0.045]  no detectable difference
+stagnation steps (stateless) vs small steps      -0.001  95% CI [-0.040, +0.036]  no detectable difference
+STATE success-driven structure vs stateless      +0.016  95% CI [-0.020, +0.051]  no detectable difference
+v1 champion vs seed                              +0.063  95% CI [+0.030, +0.096]  better
+
+If the state programs do not beat the stateless ones, the substrate has no obvious value for this learner and
+the problem is the substrate, not the search. If they do, the search failed to find what was findable.

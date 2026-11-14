@@ -1,0 +1,190 @@
+{
+  "state_hash": "89050f59ea365124",
+  "source_hash": "126e8d850dc2985b",
+  "state_gen": 108,
+  "state_metagen": 27,
+  "seed_improver_hash": "c944eedb938b",
+  "self_modified_improver_hash": "3cec90fc0b5b",
+  "learner_panel": [
+    {
+      "name": "seed_learner",
+      "kind": "reference",
+      "hash": "71fd2e52c14b"
+    },
+    {
+      "name": "champion",
+      "kind": "evolved",
+      "hash": "a73f1a18e2a3"
+    },
+    {
+      "name": "archive_g10_120a4a",
+      "kind": "archive",
+      "hash": "120a4af6ab60"
+    },
+    {
+      "name": "archive_g38_fd31e4",
+      "kind": "archive",
+      "hash": "fd31e414aa40"
+    },
+    {
+      "name": "archive_g59_587cbf",
+      "kind": "archive",
+      "hash": "587cbf20bd18"
+    },
+    {
+      "name": "archive_g103_7df7c8",
+      "kind": "archive",
+      "hash": "7df7c8ee7b53"
+    },
+    {
+      "name": "unseen_init_1",
+      "kind": "unseen_initialisation",
+      "hash": "57edfc0c7d56"
+    },
+    {
+      "name": "unseen_init_2",
+      "kind": "unseen_initialisation",
+      "hash": "fabc2d75cf66"
+    },
+    {
+      "name": "unseen_init_3",
+      "kind": "unseen_initialisation",
+      "hash": "db0d40e5a4c5"
+    },
+    {
+      "name": "unseen_init_4",
+      "kind": "unseen_initialisation",
+      "hash": "08c0797b5ffb"
+    },
+    {
+      "name": "unseen_init_5",
+      "kind": "unseen_initialisation",
+      "hash": "78a2bf095133"
+    },
+    {
+      "name": "unseen_init_6",
+      "kind": "unseen_initialisation",
+      "hash": "bcd6f2d12d1f"
+    },
+    {
+      "name": "unseen_init_7",
+      "kind": "unseen_initialisation",
+      "hash": "2c7285226938"
+    },
+    {
+      "name": "unseen_init_8",
+      "kind": "unseen_initialisation",
+      "hash": "e968ab2f7068"
+    },
+    {
+      "name": "unseen_init_9",
+      "kind": "unseen_initialisation",
+      "hash": "377e35627e43"
+    },
+    {
+      "name": "unseen_init_11",
+      "kind": "unseen_initialisation",
+      "hash": "6faa2d730065"
+    },
+    {
+      "name": "unseen_init_12",
+      "kind": "unseen_initialisation",
+      "hash": "8cc1306e417e"
+    },
+    {
+      "name": "unseen_init_14",
+      "kind": "unseen_initialisation",
+      "hash": "52938d889cc2"
+    },
+    {
+      "name": "unseen_init_15",
+      "kind": "unseen_initialisation",
+      "hash": "a9a0db47926e"
+    },
+    {
+      "name": "unseen_init_17",
+      "kind": "unseen_initialisation",
+      "hash": "1f40e6229f9c"
+    },
+    {
+      "name": "unseen_init_18",
+      "kind": "unseen_initialisation",
+      "hash": "3741309e2c52"
+    },
+    {
+      "name": "unseen_init_20",
+      "kind": "unseen_initialisation",
+      "hash": "bc0c7a2f0a4e"
+    },
+    {
+      "name": "unseen_init_21",
+      "kind": "unseen_initialisation",
+      "hash": "577c08c17f45"
+    },
+    {
+      "name": "unseen_init_22",
+      "kind": "unseen_initialisation",
+      "hash": "3ca451de58be"
+    },
+    {
+      "name": "unseen_init_23",
+      "kind": "unseen_initialisation",
+      "hash": "f6dd5b85cf3b"
+    },
+    {
+      "name": "unseen_init_24",
+      "kind": "unseen_initialisation",
+      "hash": "eba38f87873a"
+    },
+    {
+      "name": "unseen_init_26",
+      "kind": "unseen_initialisation",
+      "hash": "5ab7baabcc22"
+    },
+    {
+      "name": "unseen_init_27",
+      "kind": "unseen_initialisation",
+      "hash": "a9274d7b986c"
+    },
+    {
+      "name": "unseen_init_28",
+      "kind": "unseen_initialisation",
+      "hash": "4d309894f7d3"
+    },
+    {
+      "name": "unseen_init_29",
+      "kind": "unseen_initialisation",
+      "hash": "69761a948793"
+    },
+    {
+      "name": "unseen_init_30",
+      "kind": "unseen_initialisation",
+      "hash": "d2d6a113f601"
+    },
+    {
+      "name": "unseen_init_31",
+      "kind": "unseen_initialisation",
+      "hash": "c67d41aa2ef0"
+    },
+    {
+      "name": "unseen_init_32",
+      "kind": "unseen_initialisation",
+      "hash": "4eac8eb194b8"
+    }
+  ],
+  "settings": {
+    "state": "rsi_evo",
+    "out": "cross_learner_pilot",
+    "hours": 0.0,
+    "max_reps": 1,
+    "seed": 481516,
+    "procs": 4,
+    "gens": 80,
+    "n_env": 8,
+    "q_m": 8,
+    "archive_learners": 4,
+    "unseen_learners": 32,
+    "fresh": false
+  },
+  "frozen_knowledge_hash": "9fbb79fdccc0a81f"
+}

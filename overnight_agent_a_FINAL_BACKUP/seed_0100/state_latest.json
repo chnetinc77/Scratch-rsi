@@ -1,0 +1,44 @@
+{
+  "completed_round": 24,
+  "improver_hash": "560c304f7b00",
+  "improver_spec": {
+    "combine": 0,
+    "margin": 0.01,
+    "max_changes": 1,
+    "n_cand": 6,
+    "p_explore": 0.17989,
+    "step_scale": 0.43498,
+    "topk": 2,
+    "weak_thr": 0.6
+  },
+  "learner_hash": "8355b0b51b56",
+  "learner_spec": {
+    "cands": 20,
+    "extra_ops": [],
+    "init_scale": 1.0,
+    "jump_p": 0.08332,
+    "jump_scale": 5.0,
+    "meta_p": 0.3,
+    "p_conn0": 0.29746,
+    "p_node0": 0.1,
+    "p_op0": 0.13791,
+    "p_space": 0.1,
+    "parsimony": 0.0,
+    "pop": 8,
+    "protect": 150,
+    "refine": 3,
+    "selection": "tournament",
+    "sigma0": 0.3,
+    "switch_mult": 6,
+    "tourn": 2,
+    "weight_p": 0.3
+  },
+  "note": "Inspection checkpoint; current version does not resume mid-run from this file.",
+  "stats": {
+    "accepted": 6,
+    "meta_accepted": 3,
+    "meta_rolled_back": 8,
+    "rolled_back": 18
+  },
+  "timestamp_utc": "2026-11-09T22:38:30.402460+00:00"
+}
