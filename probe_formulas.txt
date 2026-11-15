@@ -1,1 +1,13 @@
 nohup: ignoring input
+seed        150 generations: mean T 0.575   by depth 2/3/4/5: 0.64  0.54  0.55  0.57
+champion    150 generations: mean T 0.625   by depth 2/3/4/5: 0.69  0.60  0.62  0.59
+seed        600 generations: mean T 0.631   by depth 2/3/4/5: 0.69  0.63  0.60  0.60
+champion    600 generations: mean T 0.666   by depth 2/3/4/5: 0.74  0.63  0.65  0.65
+
+=== 48 unseen formula tasks x 2 learner seeds, paired ===
+TRANSFER: champion vs seed at 150 generations              +0.050  CI [+0.019, +0.084]  better
+TRANSFER: champion vs seed at 600 generations              +0.036  CI [+0.005, +0.068]  better
+more search: seed 600 vs 150 generations                   +0.056  CI [+0.036, +0.078]  better
+more search: champion 600 vs 150 generations               +0.041  CI [+0.026, +0.057]  better
+
+Headroom = distance of T from 1.0 that extra search does not close. Transfer = champion beating seed here.
