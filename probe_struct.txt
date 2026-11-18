@@ -1,0 +1,18 @@
+nohup: ignoring input
+arm A: formula tasks mean T 0.563   physics tasks mean T 0.692
+arm B: formula tasks mean T 0.551   physics tasks mean T 0.676
+arm C: formula tasks mean T 0.569   physics tasks mean T 0.741
+arm D: formula tasks mean T 0.597   physics tasks mean T 0.681
+arm E: formula tasks mean T 0.547   physics tasks mean T 0.736
+
+=== paired against A: 48 formula tasks, 20 physics tasks, 2 learner seeds ===
+B split biggest-weight connections   formula  -0.012  CI [-0.045, +0.021]  no detectable difference
+B split biggest-weight connections   physics  -0.016  CI [-0.100, +0.062]  no detectable difference
+C perturb small weights more         formula  +0.006  CI [-0.023, +0.038]  no detectable difference
+C perturb small weights more         physics  +0.050  CI [-0.021, +0.125]  no detectable difference
+D split from active nodes            formula  +0.034  CI [-0.000, +0.069]  no detectable difference
+D split from active nodes            physics  -0.010  CI [-0.086, +0.062]  no detectable difference
+E re-operate active nodes            formula  -0.016  CI [-0.051, +0.016]  no detectable difference
+E re-operate active nodes            physics  +0.044  CI [-0.032, +0.122]  no detectable difference
+
+A guided policy that wins on BOTH task sets means the substrate has real value for the improvement loop.

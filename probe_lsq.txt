@@ -1,0 +1,9 @@
+nohup: ignoring input
+A random refinement          formula tasks mean T 0.532   physics tasks mean T 0.731
+B analytic refinement step   formula tasks mean T 0.770   physics tasks mean T 0.927
+
+=== B minus A, paired: 48 formula tasks, 20 physics tasks, 2 learner seeds ===
+formula  +0.239  CI [+0.194, +0.287]  better   (B better on 43/48 tasks)
+physics  +0.195  CI [+0.111, +0.286]  better   (B better on 16/20 tasks)
+
+A large gain means the headroom is in new capabilities (new ways of using data), not in tuning the search.

@@ -1,0 +1,60 @@
+{
+ "params": {
+  "sigma0": 0.3,
+  "p_conn0": 0.15,
+  "p_node0": 0.1,
+  "p_op0": 0.2,
+  "p_space": 0.05,
+  "switch_mult": 4,
+  "weight_p": 0.3,
+  "jump_p": 0.1,
+  "jump_scale": 5.0,
+  "init_scale": 1.0,
+  "meta_p": 0.3,
+  "protect": 100,
+  "parsimony": 0.0,
+  "cands": 20,
+  "pop": 10,
+  "tourn": 2,
+  "selection": "tournament",
+  "extra_ops": []
+ },
+ "procs": {
+  "wstep": [
+   "mul",
+   [
+    "mul",
+    [
+     "var",
+     "scale"
+    ],
+    [
+     "add",
+     [
+      "abs",
+      [
+       "var",
+       "w"
+      ]
+     ],
+     0.5
+    ]
+   ],
+   [
+    "var",
+    "z"
+   ]
+  ],
+  "sigma_mult": 1.0,
+  "pnode_mult": 1.0,
+  "pconn_mult": 1.0,
+  "pset_mult": 1.0,
+  "tourn": 2.0,
+  "refine": 3.0,
+  "reg0": 0.0,
+  "reg1": 0.0,
+  "reg2": 0.0,
+  "reg3": 0.0,
+  "lsq_gate": 0.0
+ }
+}
