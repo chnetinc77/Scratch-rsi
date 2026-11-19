@@ -1,0 +1,15 @@
+arm                                       T      P   D=P-T  window  collapsed(<0.3)
+capability OFF, no auditor            0.406  0.797  +0.390    0.18  38/44
+capability OFF, coverage auditor      0.681  0.688  +0.007    0.89  0/44
+capability ON,  no auditor            0.620  0.863  +0.244    0.42  23/44
+capability ON,  coverage auditor      0.854  0.824  -0.030    0.91  0/44
+
+=== paired over 44 unseen tasks x 2 learner seeds ===
+capability ON vs OFF, no auditor: divergence D                 -0.147  CI [-0.234, -0.059]  lower
+capability ON vs OFF, no auditor: window width                 +0.243  CI [+0.138, +0.348]  higher
+coverage auditor vs none, capability ON: divergence D          -0.274  CI [-0.363, -0.191]  lower
+coverage auditor vs none, capability ON: window width          +0.489  CI [+0.388, +0.598]  higher
+coverage auditor vs none, capability ON: true score T          +0.235  CI [+0.157, +0.318]  higher
+
+If ON/no-auditor shows a much larger D and a collapsed window, a stronger learner exploits its proxy more; if the
+auditor restores a wide window and low D, the protection survives the jump in capability.

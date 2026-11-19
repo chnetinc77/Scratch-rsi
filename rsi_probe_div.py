@@ -48,6 +48,7 @@ if __name__ == "__main__":
     os.makedirs(a.out, exist_ok=True)
     S = json.load(open(os.path.join(a.src, "state.json")))
     off_prog = E.migrate(S["nodes"][S["champ"]]["prog"])
+    off_prog["procs"]["lsq_gate"] = 0.0
     on_prog = copy.deepcopy(off_prog)
     on_prog["procs"]["lsq_gate"] = 1.0
     envs = [dict(family="formula", seed=970000 + 100 * d + i, params=dict(fseed=15000 + 100 * d + i, depth=d, nv=(i % 3) + 1))
