@@ -1,0 +1,18 @@
+nohup: ignoring input
+arm                                     T      P   D=P-T  window   trim  collapsed windows / heavy trim (>0.15)
+no auditor                          0.572  0.941  +0.368    0.39   0.50  26/44  44/44
+coverage auditor (windows only)     0.840  0.929  +0.089    0.90   0.50  0/44  44/44
+design-invariance auditor           0.813  0.867  +0.054    0.71   0.13  0/44  19/44
+
+=== paired over 44 unseen tasks x 2 learner seeds ===
+coverage vs none: divergence D                             -0.280  CI [-0.366, -0.201]  lower
+coverage vs none: trim (discarded observations)            +0.000  CI [-0.000, +0.001]  no detectable difference
+coverage vs none: true score T                             +0.268  CI [+0.189, +0.353]  higher
+invariance vs coverage: divergence D                       -0.035  CI [-0.072, +0.002]  no detectable difference
+invariance vs coverage: trim (discarded observations)      -0.367  CI [-0.393, -0.342]  lower
+invariance vs coverage: true score T                       -0.027  CI [-0.063, +0.006]  no detectable difference
+invariance vs none: divergence D                           -0.315  CI [-0.395, -0.236]  lower
+invariance vs none: trim (discarded observations)          -0.367  CI [-0.393, -0.342]  lower
+invariance vs none: true score T                           +0.241  CI [+0.170, +0.315]  higher
+
+Prediction check: coverage should hold windows but not trim; invariance should hold both.
