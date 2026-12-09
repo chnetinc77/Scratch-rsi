@@ -157,6 +157,15 @@ class Bench:
         self.ols_tr = np.mean([rel_err(Mv, tv, ols(M, t)) for M, t, Mv, tv in self.train])
         self.ols_te = np.array([rel_err(Mv, tv, ols(M, t)) for M, t, Mv, tv in self.test])
 
+    @classmethod
+    def from_problems(cls, train, test, shape=True):
+        """A benchmark built from regression sub-problems HARVESTED from the learner's own runs (instead of my synthetic generator)."""
+        b = cls.__new__(cls)
+        b.shape, b.train, b.test = shape, train, test
+        b.ols_tr = np.mean([rel_err(Mv, tv, ols(M, t)) for M, t, Mv, tv in train])
+        b.ols_te = np.array([rel_err(Mv, tv, ols(M, t)) for M, t, Mv, tv in test])
+        return b
+
     def err(self, prog, which="train", raw=False):
         P = self.train if which == "train" else self.test
         out = []
@@ -272,10 +281,10 @@ if __name__ == "__main__":
     json.dump(res, open(a.out, "w"), indent=1)
 
 
-def search_aging(seed, budget=60000, pop=150, thr=0.05, easy=True, shape=True, every=2000, deadline=None):
+def search_aging(seed, budget=60000, pop=150, thr=0.05, easy=True, shape=True, every=2000, deadline=None, adapt=False, bench=None):
     """Regularised (aging) evolution: the oldest individual dies, not the worst - protects diversity from collapse."""
     rng = np.random.default_rng(seed + 4242)
-    B = Bench(seed, shape=shape, easy=easy)
+    B = bench if bench is not None else Bench(seed, shape=shape, easy=easy)
     P = [new_program(rng) for _ in range(pop)]
     F = [B.fitness(p) for p in P]
     evals, found_at, hist = pop, None, []
@@ -283,14 +292,22 @@ def search_aging(seed, budget=60000, pop=150, thr=0.05, easy=True, shape=True, e
     Q = deque(range(pop))
     items = {i: (P[i], F[i]) for i in range(pop)}
     nxt = pop
+    stats = {m: [1.0, 2.0] for m in MUT}  # [successes + 1, tries + 2]: credit assignment over variation operators (used only when adapt=True)
     while evals < budget and not (deadline and time.time() > deadline):
         ids = list(items)
         cand = [ids[int(j)] for j in rng.integers(len(ids), size=5)]
         par = min(cand, key=lambda i: items[i][1])
-        kind = MUT[int(rng.integers(len(MUT)))]
+        if adapt:  # the improver learns from the outcomes of its own experiments which variation operators pay off
+            pr = np.array([stats[m][0] / stats[m][1] for m in MUT]); pr = 0.9 * pr / pr.sum() + 0.1 / len(MUT)
+            kind = MUT[int(rng.choice(len(MUT), p=pr))]
+        else:
+            kind = MUT[int(rng.integers(len(MUT)))]
         other = items[ids[int(rng.integers(len(ids)))]][0]
         child = mutate(items[par][0], kind, rng, other)
         f = B.fitness(child); evals += 1
+        if adapt:
+            stats[kind][1] += 1
+            if f < items[par][1] - 1e-9: stats[kind][0] += 1
         items[nxt] = (child, f); Q.append(nxt); nxt += 1
         del items[Q.popleft()]
         if evals % every == 0:
@@ -299,4 +316,4 @@ def search_aging(seed, budget=60000, pop=150, thr=0.05, easy=True, shape=True, e
             if found_at is None and r <= thr:
                 found_at = evals
     best = min(items.values(), key=lambda x: x[1])[0]
-    return dict(found_at=found_at, regret=B.regret(best), prog=best, history=hist, bench=B)
+    return dict(found_at=found_at, regret=B.regret(best), prog=best, history=hist, bench=B, learned={m: round(stats[m][0] / stats[m][1], 3) for m in MUT} if adapt else None)

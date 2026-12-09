@@ -154,3 +154,59 @@ specification and ranges as the engine; checks code, not the specification.
 testing anything; (3) `--mode replicate --k 24` to re-test the top overnight winners (expected: none pass); (4) read the discovery results (dedupe by seed; second launch
 must use `--seed-base 500000`); (5) improver-level and weakness-detection work on the discovery benchmark; (6) only then isolated source mutation with the `physics` account,
 nft isolation and systemd limits (to be inspected: `/usr/local/sbin/physics-guard.*`, `nft list ruleset`).
+
+
+## 8. UPDATE 9 Dec 2026 - discovery result on the VPS, end-to-end test of a discovered algorithm
+**VPS results (owner's pasted output):** `ind_eval.py --mode agree` PASS on the VPS (engine hash verified; truth functions agree to 1.7e-11; predictor exact;
+score difference = sampling noise 0.0064). Discovery run (10 unique runs after ignoring 6 repeated seeds): vocabulary L0 (fine-grained blocks) 0/6 reached
+regret <= 0.05 (median regret +0.66, mean ~290k evaluations/run); vocabulary L1 (adds GRAM = M'M and CORR = M't) 3/4 reached it (median 62,000 evaluations),
+median final regret 0.000, median +0.031 on the hard family it never trained on; best program `v1 = CORR(M,t); m1 = GRAM(M); m2 = ADDI(m1,c0);
+v2 = SOLVE(m2,v1)`, c0 = 1e-8 = ridge-regularised normal equations. Fisher exact (3/4 vs 0/6) p = 0.033. Interpretation: search composed a working weight-fitting
+procedure from building blocks; discovery cost depends sharply on block granularity; the blocks GRAM/CORR contain most of the answer, so this is
+rediscovery of a known algorithm, not a novel one. `ind_out` controls and the replicate job were started together (duplicate baseline runs, harmless).
+`physics-guard.service` = nft rule `meta skuid 1001 oifname != "lo" reject` (user `physics`): it blocks every non-loopback interface but NOT loopback, so
+a process running as `physics` can still reach services listening on localhost (PM2/Docker apps on ports 5000, 3001, 3010, 5432). For any sandbox that executes
+candidate Python source, ALSO use systemd-run with PrivateNetwork=yes (as the Nov pilot did) - the nft guard alone does not guarantee "no LLM access".
+**End-to-end sandbox test (NOT yet run on the VPS):** `ind_eval.py --mode discovered` replaces ONLY the solving step of the engine's analytic fit with the discovered
+program (safe whitelisted interpreter, same data/view/edits). Sandbox, 60 generations, 15 held-out environments, 1 learner seed, independent evaluator:
+discovered program +0.352 [+0.231, +0.482]; hand-written analytic fit +0.351; negative control -0.020 (noise floor); `tourn_1` positive control NOT detected at this size
+(-0.078; the protocol lacks power for ~0.05 effects at 15 envs x 60 generations - to be re-checked at 30 envs x 2 seeds x 150 generations).
+**NEXT:** after the running `ind_eval` jobs finish: upload the new `ind_eval.py`, run `--mode discovered --from-results ../discovery/discovery_out/results.jsonl --out ind_out
+--procs 3 --envs 30 --seeds 2` (same settings as controls so baseline runs are reused), read `--mode summary`; then (a) improver-level test on the discovery benchmark
+(L1 discovery speed vs search variant over >= 20 seeds - cheap), (b) compounding: use the discovered solver as a building block and search for the next capability,
+(c) weakness detection, (d) isolated source mutation only with PrivateNetwork=yes plus the nft guard.
+
+
+## 9. UPDATE 9 Dec 2026 (later) - VPS controls: the protocol's power, and the improver-level test
+**VPS controls (30 environments x 2 learner seeds x 150 generations, independent evaluator, measured):** negative control (baseline re-run, other learner seeds) +0.0167
+[-0.045, +0.083] (no false positive); positive control `tourn = 1.0` -0.0033 [-0.065, +0.071] -> NOT detected. Per-environment gain sd about 0.18-0.19 (the adapter's baseline
+learner, pop 6 / 8 candidates, is very noisy). Consequences (arithmetic from those intervals, one-sided alpha 0.05, 80% power): smallest detectable true gain at 30 environments
+about 0.083; detecting +0.05 needs about 83 environments, +0.03 about 231, +0.10 about 21. So this protocol can rule out LARGE effects but cannot confirm or exclude effects of ~0.05;
+"0 overnight candidates pass" must be read as "no large effects", never as "no real small improvements". The hand-written analytic fit (+0.33) was detected with 5 environments.
+Partial replicate results so far (still running): cand_1913 +0.022 [-0.047, +0.090], cand_4313 -0.004, cand_2067 -0.035 (11 envs) - all consistent with zero.
+Design lesson: aim experiments at capabilities with large effects; constant-tuning effects are below this evaluator's resolution at affordable cost.
+**New tool `discovery/improver_test.py` (+ `adapt` option in `array_gp.search_aging`)**: paired test of whether search that learns its own variation-operator rates (credit assignment)
+discovers the L1 weight-fitting algorithm faster than the same search with fixed rates (same problems and random streams); resumable; summary gives reached counts, paired cost
+difference and a sign-flip permutation p. Sandbox smoke test only (budget 30k: nothing reached, as expected - the VPS found the solver at a median of 62k evaluations).
+Run on the VPS after the `ind_eval` jobs finish: `cd ~/Scratch-rsi/discovery && nohup nice -n 10 python3 improver_test.py --seeds 16 --budget 120000 --procs 3 --out improver_out > improver.txt 2>&1 &`.
+
+
+## 10. UPDATE 9 Dec 2026 (evening) - VERIFIED on the VPS: discovered program improves the real learner; experience-grounded discovery built
+**VPS result (independent evaluator, 30 held-out environments x 2 learner seeds x 150 generations, adapter baseline learner, measured):**
+`lsq_discovered` (the ridge-normal-equations program found by search, plugged in as the solving step of the engine's analytic fit) **+0.3605 [+0.266, +0.463]**,
+Holm p < 0.001, engine's own score agrees (+0.3620); hand-written analytic fit `lsq_engine` +0.2996 [+0.202, +0.409]; negative control +0.017 (no false positive).
+Replication of the top overnight winners (still running): 7 tested so far, none passes (cand_1913 +0.022, cand_2067 -0.022, cand_3358 -0.029, cand_4313 -0.004, cand_5000 +0.033;
+cand_3198 +0.095 with only 7 environments, p 0.06, Holm 0.37 - preliminary, wait for 30 environments). The summary line "1 of N overnight candidates meet the rule" in the
+earlier version counted the discovered program; the new `ind_eval.py` says "tested candidates" and also prints per-world gains and a paired discovered-minus-handwritten comparison.
+**Classification (owner's categories):** successful code execution: yes. Successful Python SOURCE modification: NO (the discovered program is a whitelisted array program run by a safe
+interpreter; I integrated it through a harness, Agent A did not). Improved training performance: yes. Improved held-out physics performance: yes (above). Autonomous algorithm
+discovery: PARTIAL - the search composed regularised normal equations from supplied blocks (GRAM, CORR, SOLVE...), it is a known algorithm and L0 (fine-grained blocks) failed 0/6.
+Genuine recursive self-improvement: NOT demonstrated (loop not closed; no improver-of-improver; no compounding).
+**Built (sandbox-tested, not yet run on the VPS):** `ind_eval/harvest.py` records the regression sub-problems the learner itself faces (activation matrix + target, split into
+training and held-out rows) from TRAINING-range runs into `harvest.pkl`; `discovery/discover_from_experience.py` searches on those problems (no hand-made generator) and prints a
+ready command to test the best program through `ind_eval.py --mode discovered --program "<text>"`. Sandbox: 20 envs -> 168 train / 72 test problems; on them L1 search found
+`SOLVE(GRAM(M), CORR(M,t))` at 6,000 evaluations in 1 of 2 seeds (regret +0.014); inside the real learner (12 envs x 60 gens) +0.312 vs hand-written +0.301 (paired difference +0.012, n.s.).
+Note this program has no ridge term - on rank-deficient M the solve fails and the step is wasted; the VPS run will show whether that matters.
+**NEXT:** (1) harvest on the VPS (60 envs x 100 gens); (2) `discover_from_experience.py --vocabs L0,L1 --seeds 6` ; (3) test the best program with `ind_eval.py --mode discovered --program ...`;
+(4) `improver_test.py` (learned vs fixed operator rates); (5) close the loop: let Agent A's own improver adopt a discovered program through a gate and record the diff/approval chain;
+(6) compounding: use the solver as a building block and search the next capability (structure search is the remaining weakness); (7) isolated source mutation only with PrivateNetwork=yes + nft guard.

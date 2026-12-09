@@ -112,6 +112,76 @@ def ind_T(gd, env, key, n=4000):
     return score(ind_predict(gd, X), truth(env["family"], X, env["params"]))
 
 
+# ---------------- 1b. safe interpreter for programs discovered by discovery/array_gp.py ----------------
+import re
+
+
+def parse_program(text):
+    body, _, c = text.partition("consts=")
+    consts = [float(x) for x in re.findall(r"[-+0-9.eE]+", c)] if c else [1e-6, 1e-3, 1.0]
+    steps = []
+    for st in [x.strip() for x in body.split(";") if x.strip()]:
+        m = re.fullmatch(r"([a-z]\d+)\s*=\s*([A-Z]+)\(([^)]*)\)", st)
+        if not m:
+            raise ValueError("cannot parse step: " + st)
+        steps.append((m.group(1), m.group(2), [a.strip() for a in m.group(3).split(",") if a.strip()]))
+    return dict(steps=steps, consts=(consts + [1.0, 1.0, 1.0])[:3])
+
+
+def exec_program(prog, M, t):
+    """Run a discovered program; returns the last vector of length k, or None. Only whitelisted array operations exist."""
+    R = {"M": M, "t": t, "c0": np.float64(prog["consts"][0]), "c1": np.float64(prog["consts"][1]), "c2": np.float64(prog["consts"][2])}
+    k, last = M.shape[1], None
+    with np.errstate(all="ignore"):
+        for name, op, a in prog["steps"]:
+            try:
+                x = [R[v] for v in a]
+                if op == "TR": r = x[0].T
+                elif op in ("MM", "MV"): r = x[0] @ x[1]
+                elif op == "GRAM": r = x[0].T @ x[0]
+                elif op == "CORR": r = x[0].T @ x[1]
+                elif op == "DOT": r = np.dot(x[0], x[1])
+                elif op == "ADDI": r = x[0] + x[1] * np.eye(x[0].shape[0], x[0].shape[1])
+                elif op == "SOLVE": r = np.linalg.solve(x[0], x[1])
+                elif op == "INV": r = np.linalg.inv(x[0])
+                elif op in ("SCALEV", "MULS", "MULV"): r = x[0] * x[1]
+                elif op in ("ADDV", "ADDS"): r = x[0] + x[1]
+                elif op == "SUBV": r = x[0] - x[1]
+                elif op == "DIVV": r = x[0] / np.where(np.abs(x[1]) < 1e-12, 1e-12, x[1])
+                elif op == "DIVS": r = x[0] / (x[1] if abs(x[1]) > 1e-12 else 1e-12)
+                elif op == "DIAG": r = np.diag(x[0]).copy()
+                elif op == "COLNORM": r = np.sqrt((x[0] ** 2).sum(0))
+                elif op == "MEAN": r = np.mean(x[0])
+                elif op == "NORM": r = np.linalg.norm(x[0])
+                else: return None
+            except Exception:
+                return None
+            if not np.all(np.isfinite(r)): return None
+            R[name] = r
+            if getattr(r, "shape", None) == (k,): last = r
+    return last
+
+
+def make_program_lsq(engine, text):
+    """The engine's own lsq_ops, with ONLY the solving step replaced by the discovered program (same data, same view, same edits)."""
+    prog = parse_program(text)
+
+    def lsq_ops(g, X, y, ridge=1e-6):
+        sp = engine.SPACES[int(g.meta.get("space", 0))]
+        Xt = np.log(np.abs(X) + 1e-3) if (sp == "log" and g.meta.get("inmask") is None) else X
+        cols = [i for i, c in enumerate(g.conns) if c[3] and c[1] == g.out]
+        if not cols: return []
+        A = engine.forward_all(g, Xt)
+        M = np.column_stack([A[g.conns[i][0]] for i in cols])
+        t = {"lin": y, "sq": y ** 2, "sqrt": np.sqrt(np.maximum(y, 0.0)), "log": np.log(np.maximum(y, 1e-6))}[sp]
+        if not (np.all(np.isfinite(M)) and np.all(np.isfinite(t))): return []
+        w = exec_program(prog, M, t)
+        if w is None or w.shape != (len(cols),) or not np.all(np.isfinite(w)): return []
+        w = np.clip(w, -1e3, 1e3)
+        return [{"op": "w", "i": i, "d": float(wi - g.conns[i][2])} for i, wi in zip(cols, w)]
+    return lsq_ops
+
+
 # ---------------- 2. harness: run a candidate program through the protected engine, capture its final genome ----------------
 _S = {}
 
@@ -128,6 +198,10 @@ def run_capture(prog, env, offset, gens):
     P = prog["params"]
     alg = {k: P[k] for k in engine.DEFAULT_ALG}
     hooks = engine.Hooks({name: A.fn(prog["procs"][name], lo, hi) for name, (vars_, lo, hi) in A.PROCS.items()})
+    lsq = prog.get("lsq")  # None | {"kind": "engine"} | {"kind": "program", "text": ...}
+    kw, orig_lsq = ({"refine_mode": "lsq"} if lsq else {}), engine.lsq_ops
+    if lsq and lsq["kind"] == "program":
+        engine.lsq_ops = make_program_lsq(engine, lsq["text"])
     seen, orig = [], engine.Evaluator.true_score
 
     def capture(self, g):
@@ -138,9 +212,10 @@ def run_capture(prog, env, offset, gens):
     try:  # identical call to the adapter's evaluate()
         log = engine.run(env["family"], 1, 1.0, P["cands"], gens, env["seed"] + offset, pop=P["pop"], refine=3, choose=1, audit=8,
                          spaces=1, protect=P["protect"], parsimony=P["parsimony"], alg=alg, params=env["params"], hooks=hooks,
-                         max_evals=110 * gens, quiet=True)
+                         max_evals=110 * gens, quiet=True, **kw)
     finally:
         engine.Evaluator.true_score = orig
+        engine.lsq_ops = orig_lsq
     t_log = float(log[-1]["T"])
     g = next(g for g, t in reversed(seen) if t == t_log)  # the genome that produced the engine's reported final T
     return t_log, genome_to_dict(g)
@@ -201,7 +276,7 @@ def summary(out, gens=150, agree_ok=True):
         ci = boot_ci(d)
         fm = {f: float(np.mean([x for e, x in zip(envs, d) if fam[e] == f])) for f in sorted({fam[e] for e in envs})}
         res.append(dict(name=nm, n=len(d), mean=float(d.mean()), lo=float(ci[0]), hi=float(ci[1]), p=perm_p(d), eng=float(de.mean()), fam=fm))
-    CTL = ("null_rerun", "tourn_1")
+    CTL = ("null_rerun", "tourn_1", "lsq_engine")
     cand = [r for r in res if r["name"] not in CTL]
     adj_c = dict(zip([r["name"] for r in cand], holm([r["p"] for r in cand]) if cand else []))
     adj = [adj_c.get(r["name"], r["p"]) for r in res]
@@ -220,10 +295,22 @@ def summary(out, gens=150, agree_ok=True):
         n_acc += (not why) and not is_ctl
         verdict = ("ACCEPT (evidence only; promotion needs a human)" if not why else "REJECT: " + ", ".join(why))
         if r["name"] == "tourn_1": verdict = ("CONTROL DETECTED - protocol has power" if not why else "CONTROL NOT DETECTED - protocol lacks power (" + ", ".join(why) + ")")
+        if r["name"] == "lsq_engine": verdict = ("REFERENCE: hand-written analytic fit (known large gain) detected" if not why else "REFERENCE NOT DETECTED (" + ", ".join(why) + ")")
         if r["name"] == "null_rerun": verdict = ("CONTROL FALSE POSITIVE - protocol is too lenient" if not why else "control ok: no false positive")
         print(f"{r['name']:16s} {r['n']:4d} {r['mean']:+20.4f} {'[%+.4f, %+.4f]' % (r['lo'], r['hi']):>20s} {r['p']:7.3f} {a:7.3f} {r['eng']:+11.4f}  "
               + verdict)
-    print(f"\n{n_acc} of {len(cand)} tested overnight candidates meet the pre-registered rule (controls excluded from the count and from the Holm family).")
+    print(f"\n{n_acc} of {len(cand)} tested candidates meet the pre-registered rule (controls and the hand-written reference are excluded from the count and from the Holm family).")
+    for r in res:
+        if abs(r["mean"]) >= 0.1:
+            print(f"per-world mean gain, {r['name']}: " + ", ".join(f"{f} {v:+.3f}" for f, v in r["fam"].items()))
+    if {"lsq_discovered", "lsq_engine"} <= {r["name"] for r in res}:
+        e1, d1 = gains(rows, cand="lsq_discovered"); e2, d2 = gains(rows, cand="lsq_engine")
+        common = sorted(set(e1) & set(e2))
+        if len(common) >= 3:
+            diff = np.array([d1[e1.index(e)] - d2[e2.index(e)] for e in common])
+            lo, hi = boot_ci(diff)
+            print(f"discovered program minus hand-written analytic fit (paired over {len(common)} environments): {diff.mean():+.4f}  95% CI [{lo:+.4f}, {hi:+.4f}]"
+                  + ("  -> no detectable difference" if lo <= 0 <= hi else ""))
     ctl = {r["name"]: r for r in res}
     if "null_rerun" in ctl: print(f"negative control (baseline re-run, different learner seeds): gain {ctl['null_rerun']['mean']:+.4f} - this is the noise floor of the protocol")
     if "tourn_1" in ctl: print(f"positive control (tourn = 1.0, known +0.04-0.06 at 150 generations in earlier work): gain {ctl['tourn_1']['mean']:+.4f}")
@@ -263,7 +350,9 @@ def agree(adapter_dir, gens=25):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", required=True, choices=["agree", "controls", "replicate", "summary"])
+    ap.add_argument("--mode", required=True, choices=["agree", "controls", "replicate", "discovered", "summary"])
+    ap.add_argument("--program", default=None, help="discovered program text (see discovery_out/results.jsonl)")
+    ap.add_argument("--from-results", default=None, help="results.jsonl of discovery_run.py: use its lowest-regret L1 program")
     ap.add_argument("--adapter-dir", default="/root/Scratch-rsi/agent_a_evo12")
     ap.add_argument("--reports", default="/root/Scratch-rsi/agent_a_evo12/overnight_20261129")
     ap.add_argument("--out", default="ind_out")
@@ -285,6 +374,19 @@ def main():
     pos = copy.deepcopy(base); pos["procs"]["tourn"] = 1.0  # known improvement (earlier work: +0.04-0.06 at 150 generations)
     assert A.static_check(pos)
     progs["tourn_1"] = (pos, 0)
+    if a.mode == "discovered":
+        text = a.program
+        if a.from_results:
+            rows = [json.loads(l) for l in open(a.from_results)]
+            rows = [r for r in rows if r["vocab"] == "L1"]
+            text = min(rows, key=lambda r: (r["regret_hard"], r["regret"]))["program"]
+        text = text or "v1 = CORR(M, t); m1 = GRAM(M); m2 = ADDI(m1, c0); v2 = SOLVE(m2, v1)   consts=['1e-08', '1e+03', '3.5e+02']"
+        parse_program(text)  # fail early if it cannot be read
+        print("discovered program under test:", text)
+        eng = copy.deepcopy(base); eng["lsq"] = {"kind": "engine"}
+        dis = copy.deepcopy(base); dis["lsq"] = {"kind": "program", "text": text}
+        progs["lsq_engine"] = (eng, 0)
+        progs["lsq_discovered"] = (dis, 0)
     if a.mode == "replicate":
         top = []
         for f in glob.glob(os.path.join(a.reports, "report_*.json")):
