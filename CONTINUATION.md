@@ -116,3 +116,41 @@ evaluations does not rediscover least squares from fine-grained blocks.** AutoML
 fresh-seed replication with a preregistered rule, Holm correction) before accepting any candidate; (4) improver-level test on
 the discovery benchmark (discovery speed vs search variant, many seeds - cheap); (5) only then consider isolated Python-source
 mutation, as a comparison, with the sandbox rules in the owner's specification. Human approval is mandatory before any promotion.
+
+
+## 7. UPDATE 4 Dec 2026 - review of ChatGPT's evo12 adapter, real overnight analysis, independent evaluator
+**Verified on the VPS (owner's inspection report, 3 Dec):** overnight controller finished 29 Nov 06:53 (4,847 reports, one engine hash, one
+baseline hash, 4,847 distinct candidate hashes); `rsi_physics12.py` matches `ca8e963a...530d7` in `/root/Scratch-rsi` and in `agent_a_evo12/`;
+no LLM/model/network wiring in any Agent A Python (only my "no LLM" comments match; `rsi_overnight.py` uses subprocess only for
+`git rev-parse`); the Llama model (2.0 GB) and `llama-cli` exist as separate infrastructure with no llama process or port. Other
+services on the VPS (battery agent/auditor, ghrsi, rsi-prover with a free-tier LLM, RSI-CD cron jobs, Docker/PM2 apps) are separate
+projects - never touch them. `physics-guard.service` loads an nftables network-isolation ruleset (`/usr/local/sbin/physics-guard.*`)
+for the Linux account `physics` (uid 1001); accounts `llm-rsi` (nologin) and `rsi` also exist. Commit `1c0f238` preserved the evo12 work,
+rsi_physics10-12, probes arms2-5, discovery tool. Overnight data archived: `/root/backups/overnight_20261129.tgz`
+(sha256 3aabe7818a733610864d16548930a0309574ac10ad19b7baf6621caeb09a403b).
+**Real analysis of the 4,847 reports (`analyse_overnight.py`, measured):** validation gain mean +0.000004 (CI -0.0013..+0.0014), positive
+49.7% of non-zero (p=0.74), 32.7% exactly zero; the 1,621 audited winners: 779 positive / 777 negative (p=0.98), Spearman validation vs
+auditor -0.005, OLS slope +0.009, quartile means flat, top-25 winners 15/25 positive; training-vs-validation Spearman +0.044; no drift.
+**Review of `agent_a_evo12.py` (read in full):** (1) `evaluate()` runs the engine for `--generations 5` (default) with pop 6 / 8 candidates;
+with `--smoke` it uses ONE environment per role (`n = 1 if args.smoke else 5`) - the reports say SMOKE_COMPLETED - so each validation and
+audit "gain" is one run on one environment after 5 generations (baseline T about 0.30): essentially no statistical power (noise sd ~0.06-0.08).
+(2) The "auditor" is another single run of the same engine on different environment seeds, and only candidates with validation gain > 0 are
+audited. (3) The search space is 8 constants (one per procedure; `mutate` perturbs one constant by N(0, 0.25), else a bounded numeric parameter);
+`refine`/`tourn` constants round to identical behaviour, which plausibly explains the 1/3 zero gains. (4) Safe: DSL programs only, no I/O,
+engine hash verified at load. (5) Candidates are exactly reproducible: `mutate(np.random.default_rng(seed), baseline)` - the regenerated hash can be
+checked against each report's `candidate_hash` (`ind_eval.py` does). (6) `rsi_physics12.py` = my v9 plus ~90 changed lines, notably audit 8
+(`Evaluator.paired_validation`: fresh noiseless full-range samples from a private stream; accept a child only if its true-distribution score is not worse
+than the parent's by more than 0.03) - an oracle-style gate that gives the inner loop accept/reject information derived from ground truth.
+Also the adapter's baseline learner is weak at 150 generations in my sandbox (T: fall 0.98, gravity 0.6, pendulum 0.35, drop 0.15, orbit 0.22)
+because of its small pop/candidate budget - plenty of headroom.
+**`ind_eval/ind_eval.py` (built and tested in the sandbox, not yet run on the VPS):** second implementation of the five tasks (pendulum by elliptic-integral
+quadrature, drop by RK4, others closed form) and of the genome predictor; captures the genome each engine run ends with by wrapping
+`Evaluator.true_score` inside its own process; recomputes the score on independent samples/streams; >= 30 held-out environments x 2 learner seeds x 150
+generations; positive control (`tourn = 1.0`) and negative control (baseline re-run with other learner seeds); pre-registered rule (mean independent gain >= 0.01,
+bootstrap CI lower bound > 0, Holm-adjusted sign-flip p < 0.05 over the candidates, no family mean below -0.03, engines agree); `--mode agree` result in sandbox:
+truth functions agree to <= 1.7e-11, predictor agrees exactly, final scores differ by sampling noise only (mean 0.0064). Limits: follows the same task
+specification and ranges as the engine; checks code, not the specification.
+**NEXT (in order):** (1) `ind_eval.py --mode agree` on the VPS; (2) `--mode controls` - if the positive control is not detected, raise `--envs`/`--seeds` before
+testing anything; (3) `--mode replicate --k 24` to re-test the top overnight winners (expected: none pass); (4) read the discovery results (dedupe by seed; second launch
+must use `--seed-base 500000`); (5) improver-level and weakness-detection work on the discovery benchmark; (6) only then isolated source mutation with the `physics` account,
+nft isolation and systemd limits (to be inspected: `/usr/local/sbin/physics-guard.*`, `nft list ruleset`).

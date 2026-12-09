@@ -17,9 +17,9 @@ import array_gp as G
 
 
 def worker(args):
-    wid, vocab, minutes, budget, out, easy = args
+    wid, vocab, minutes, budget, out, easy, base = args
     deadline = time.time() + minutes * 60
-    seed = 1000 * (wid + 1)
+    seed = base + 1000 * (wid + 1)  # --seed-base keeps a second launch from repeating the first launch's problems and search seeds
     while time.time() < deadline - 20:
         G.set_vocab(vocab)
         t0 = time.time()
@@ -35,6 +35,12 @@ def worker(args):
 
 def summary(out):
     rows = [json.loads(l) for l in open(os.path.join(out, "results.jsonl"))] if os.path.exists(os.path.join(out, "results.jsonl")) else []
+    seen, uniq = set(), []
+    for r in rows:  # a repeated (vocabulary, seed) is the same experiment twice, not two independent runs
+        if (r["vocab"], r["seed"]) not in seen:
+            seen.add((r["vocab"], r["seed"])); uniq.append(r)
+    if len(uniq) < len(rows): print(f"note: {len(rows) - len(uniq)} repeated (vocabulary, seed) runs ignored")
+    rows = uniq
     if not rows:
         print("no finished runs yet")
         return
@@ -60,6 +66,7 @@ if __name__ == "__main__":
     ap.add_argument("--vocabs", default="L0,L1")
     ap.add_argument("--budget", type=int, default=400000, help="evaluations per run")
     ap.add_argument("--family", default="easy", choices=["easy", "hard"], help="problems the search trains on (it is always also tested on the hard family)")
+    ap.add_argument("--seed-base", type=int, default=0, help="use e.g. 500000 for a second launch so seeds do not repeat")
     ap.add_argument("--out", default="discovery_out")
     ap.add_argument("--summary", action="store_true")
     a = ap.parse_args()
@@ -68,7 +75,7 @@ if __name__ == "__main__":
         summary(a.out)
     else:
         v = a.vocabs.split(",")
-        jobs = [(i, v[i % len(v)], a.minutes, a.budget, a.out, a.family == "easy") for i in range(a.procs)]
+        jobs = [(i, v[i % len(v)], a.minutes, a.budget, a.out, a.family == "easy", a.seed_base) for i in range(a.procs)]
         with open(os.path.join(a.out, "START.json"), "w") as f:
             json.dump(dict(started=time.time(), args=vars(a)), f)
         with mp.Pool(a.procs) as p:

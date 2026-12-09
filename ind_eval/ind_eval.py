@@ -1,0 +1,320 @@
+#!/usr/bin/env python3
+"""
+ind_eval.py - INDEPENDENT evaluator for Agent A candidates (read-only on the engine and on ChatGPT's adapter; pure numpy).
+
+Why: the overnight pilot judged candidates with the same engine, one environment, five generations (power ~ zero), and its
+"auditor" was a second single run of that same engine. This tool measures candidates a different way:
+  1. SECOND IMPLEMENTATION of the five physics tasks (pendulum via elliptic-integral quadrature, drop via RK4 integration of the
+     equation of motion, ...) and of the genome predictor, written separately from the engine. `--mode agree` proves the two
+     implementations agree (and would expose a bug in either).
+  2. GENOME CAPTURE: the genome the learner actually ends with is captured by wrapping Evaluator.true_score in THIS process
+     (the engine file and the candidate programs are untouched); its score is then recomputed on fresh samples drawn by the
+     independent implementation with its own random streams. Candidate programs are safe-DSL expressions and cannot reach any of this.
+  3. POWER: >= 20 held-out environments x 2 learner seeds x 150 generations by default (the pilot used 1 x 1 x 5).
+  4. POSITIVE AND NEGATIVE CONTROLS: a protocol that cannot detect the known improvement (tourn ~ 1) is rejected; re-running the
+     baseline with different learner seeds measures the false-positive rate.
+  5. PRE-REGISTERED DECISION RULE (constants below) with Holm correction over every candidate tested.
+Limits (stated, not hidden): the independent implementation follows the same task SPECIFICATION (variable ranges, scoring rule) and
+was written by the same author as the engine's lineage; it checks code, not the specification. Held-out physics ranges are the
+adapter's. Promotion to production remains a human decision - this tool only returns ACCEPT/REJECT evidence.
+
+  python3 ind_eval.py --mode agree                           (seconds: do the two implementations agree?)
+  python3 ind_eval.py --mode controls   --out ind_out        (positive/negative controls)
+  python3 ind_eval.py --mode replicate  --k 24 --out ind_out (regenerate the top-K overnight winners from their seeds, re-test)
+  python3 ind_eval.py --mode summary    --out ind_out        (safe any time)
+"""
+import argparse, copy, glob, hashlib, importlib.util, json, math, multiprocessing as mp, os, sys, time
+import numpy as np
+
+# ---------------- pre-registered decision rule (fixed BEFORE any candidate is evaluated) ----------------
+MIN_GAIN, ALPHA, MAX_FAMILY_LOSS, PERMS = 0.01, 0.05, -0.03, 20000
+
+# ---------------- 1. independent task definitions (spec constants; formulas derived separately) ----------------
+G0, K0, GC0, EPS0 = 9.81, 0.001, 6.674, 0.3
+RANGES = {"fall": [(0.0, 6.0)], "pendulum": [(0.2, 3.0), (0.05, 2.8)], "drop": [(0.5, 150.0), (0.0, 5.0), (0.2, 5.0)],
+          "gravity": [(1.0, 10.0), (1.0, 10.0), (0.5, 10.0)], "orbit": [(0.5, 30.0)]}
+_GX, _GW = np.polynomial.legendre.leggauss(96)
+
+
+def ellipk(k):  # complete elliptic integral K(k) by Gauss-Legendre quadrature (the engine uses an arithmetic-geometric mean)
+    phi, w = 0.25 * np.pi * (_GX + 1.0), 0.25 * np.pi * _GW
+    return (w[None, :] / np.sqrt(1.0 - (k[:, None] ** 2) * (np.sin(phi) ** 2)[None, :])).sum(1)
+
+
+def truth(fam, X, p):
+    g = p.get("g", G0)
+    if fam == "fall":
+        return 0.5 * g * X[:, 0] ** 2
+    if fam == "pendulum":  # exact period 4 sqrt(L/g) K(sin(theta0/2))
+        return 4.0 * np.sqrt(X[:, 0] / g) * ellipk(np.sin(X[:, 1] / 2.0))
+    if fam == "gravity":
+        return p.get("Gc", GC0) * X[:, 0] * X[:, 1] / X[:, 2] ** 2
+    if fam == "orbit":  # period with GM = 4 pi^2 and an extra short-range force: T = sqrt(r^3 / (1 + eps/r))
+        return np.sqrt(X[:, 0] ** 3 / (1.0 + p.get("eps", EPS0) / X[:, 0]))
+    h, v0, m = X[:, 0], X[:, 1], X[:, 2]  # drop: integrate d(v^2)/dh = 2g - 2(K/m) v^2 with RK4
+    K, u, n = p.get("K", K0), X[:, 1] ** 2, 200
+    dh, f = h / n, (lambda u_: 2 * g - 2 * (K / m) * u_)
+    for _ in range(n):
+        k1 = f(u); k2 = f(u + 0.5 * dh * k1); k3 = f(u + 0.5 * dh * k2); k4 = f(u + dh * k3)
+        u = u + dh * (k1 + 2 * k2 + 2 * k3 + k4) / 6.0
+    return np.sqrt(np.maximum(u, 0.0))
+
+
+def sample(fam, n, rng):
+    return np.column_stack([lo + (hi - lo) * rng.random(n) for lo, hi in RANGES[fam]])
+
+
+def score(pred, y):
+    err = np.mean(np.abs(pred - y) / (np.abs(y) + 0.05 * np.mean(np.abs(y))))
+    return float(1.0 / (1.0 + 20.0 * err))
+
+
+_ACT = {"id": lambda x: x, "sq": lambda x: x * x, "sqrt": lambda x: np.sqrt(np.abs(x)), "sin": np.sin,
+        "exp": lambda x: np.exp(np.clip(x, -10, 10)), "log": lambda x: np.log(np.abs(x) + 1e-3),
+        "inv": lambda x: 1.0 / np.where(np.abs(x) < 1e-3, 1e-3, x), "abs": np.abs, "cube": lambda x: x ** 3, "atan": np.arctan}
+
+
+def genome_to_dict(g):
+    return dict(n_in=int(g.n_in), out=int(g.out), nodes={str(k): dict(v) for k, v in g.nodes.items()},
+                conns=[[int(s), int(d), float(w), bool(e)] for s, d, w, e in g.conns],
+                meta={k: v for k, v in g.meta.items() if isinstance(v, (int, float)) or v is None})
+
+
+def ind_predict(gd, X):
+    space = int(gd["meta"].get("space", 0))
+    if space == 3 and gd["meta"].get("inmask") is None:
+        X = np.log(np.abs(X) + 1e-3)
+    n, n_in = len(X), gd["n_in"]
+    A = {i: X[:, i] for i in range(X.shape[1])}
+    A[X.shape[1]] = np.ones(n)
+    inc = {}
+    for s, d, w, e in gd["conns"]:
+        if e:
+            inc.setdefault(d, []).append((s, w))
+    nodes = {int(k): v for k, v in gd["nodes"].items()}
+    with np.errstate(all="ignore"):
+        for nid in sorted((k for k in nodes if k >= n_in), key=lambda k: nodes[k]["o"]):
+            terms = [w * A[s] for s, w in inc.get(nid, [])]
+            z = np.zeros(n) if not terms else (np.prod(terms, axis=0) if nodes[nid]["agg"] == "prod" else np.sum(terms, axis=0))
+            z = _ACT.get(nodes[nid]["op"], np.tanh)(z)
+            A[nid] = np.clip(np.nan_to_num(z, nan=0.0, posinf=1e6, neginf=-1e6), -1e6, 1e6)
+        out = A[gd["out"]]
+        if space == 1: out = np.sqrt(np.maximum(out, 0.0))
+        elif space == 2: out = np.clip(out, -1e3, 1e3) ** 2
+        elif space == 3: out = np.exp(np.clip(out, -30, 30))
+    return np.nan_to_num(out, nan=0.0, posinf=1e12, neginf=-1e12)
+
+
+def ind_T(gd, env, key, n=4000):
+    seed = int(hashlib.sha256(f"{key}|{env['id']}".encode()).hexdigest()[:12], 16)  # independent random stream per environment
+    rng = np.random.default_rng(seed)
+    X = sample(env["family"], n, rng)
+    return score(ind_predict(gd, X), truth(env["family"], X, env["params"]))
+
+
+# ---------------- 2. harness: run a candidate program through the protected engine, capture its final genome ----------------
+_S = {}
+
+
+def init(adapter_dir):
+    sys.path.insert(0, adapter_dir)
+    import agent_a_evo12 as A
+    engine, digest = A.load_engine()  # refuses to run if the engine's SHA-256 is not the protected one
+    _S.update(A=A, engine=engine, digest=digest)
+
+
+def run_capture(prog, env, offset, gens):
+    A, engine = _S["A"], _S["engine"]
+    P = prog["params"]
+    alg = {k: P[k] for k in engine.DEFAULT_ALG}
+    hooks = engine.Hooks({name: A.fn(prog["procs"][name], lo, hi) for name, (vars_, lo, hi) in A.PROCS.items()})
+    seen, orig = [], engine.Evaluator.true_score
+
+    def capture(self, g):
+        t = orig(self, g)
+        seen.append((g.clone(), t))
+        return t
+    engine.Evaluator.true_score = capture
+    try:  # identical call to the adapter's evaluate()
+        log = engine.run(env["family"], 1, 1.0, P["cands"], gens, env["seed"] + offset, pop=P["pop"], refine=3, choose=1, audit=8,
+                         spaces=1, protect=P["protect"], parsimony=P["parsimony"], alg=alg, params=env["params"], hooks=hooks,
+                         max_evals=110 * gens, quiet=True)
+    finally:
+        engine.Evaluator.true_score = orig
+    t_log = float(log[-1]["T"])
+    g = next(g for g, t in reversed(seen) if t == t_log)  # the genome that produced the engine's reported final T
+    return t_log, genome_to_dict(g)
+
+
+def task(args):
+    name, prog, env, offset, gens, key = args
+    t_eng, gd = run_capture(prog, env, offset, gens)
+    return dict(name=name, env=env["id"], family=env["family"], offset=offset, gens=gens, T_engine=t_eng, T_ind=ind_T(gd, env, key))
+
+
+# ---------------- 3. statistics and the decision rule ----------------
+def boot_ci(x, n=4000, seed=0):
+    rng = np.random.default_rng(seed)
+    x = np.asarray(x, float)
+    return np.percentile([rng.choice(x, len(x)).mean() for _ in range(n)], [2.5, 97.5])
+
+
+def perm_p(x, n=PERMS, seed=1):  # one-sided sign-flip test that the mean gain is > 0 (units = environments)
+    rng = np.random.default_rng(seed)
+    x = np.asarray(x, float)
+    obs = x.mean()
+    flips = rng.choice([-1.0, 1.0], size=(n, len(x)))
+    return float(((flips * x).mean(1) >= obs - 1e-15).mean())
+
+
+def holm(ps):
+    order = np.argsort(ps)
+    adj, run = np.zeros(len(ps)), 0.0
+    for r, i in enumerate(order):
+        run = max(run, (len(ps) - r) * ps[i])
+        adj[i] = min(1.0, run)
+    return adj
+
+
+def gains(rows, base="baseline", cand="x", field="T_ind"):
+    """per-environment paired gain (mean over learner seeds) of candidate over baseline"""
+    b, c = {}, {}
+    for r in rows:
+        if r["name"] == base: b.setdefault(r["env"], []).append(r[field])
+        elif r["name"] == cand: c.setdefault(r["env"], []).append(r[field])
+    envs = sorted(set(b) & set(c))
+    return envs, np.array([np.mean(c[e]) - np.mean(b[e]) for e in envs])
+
+
+def summary(out, gens=150, agree_ok=True):
+    rows = [json.loads(l) for l in open(os.path.join(out, "runs.jsonl"))] if os.path.exists(os.path.join(out, "runs.jsonl")) else []
+    rows = [r for r in rows if r.get("gens", gens) == gens]  # never mix results from different generation budgets
+    names = sorted({r["name"] for r in rows if r["name"] != "baseline"})
+    if not rows or not names:
+        print("no candidate results yet"); return
+    fam = {r["env"]: r["family"] for r in rows}
+    res = []
+    for nm in names:
+        envs, d = gains(rows, cand=nm)
+        _, de = gains(rows, cand=nm, field="T_engine")
+        if len(d) < 3: continue
+        ci = boot_ci(d)
+        fm = {f: float(np.mean([x for e, x in zip(envs, d) if fam[e] == f])) for f in sorted({fam[e] for e in envs})}
+        res.append(dict(name=nm, n=len(d), mean=float(d.mean()), lo=float(ci[0]), hi=float(ci[1]), p=perm_p(d), eng=float(de.mean()), fam=fm))
+    CTL = ("null_rerun", "tourn_1")
+    cand = [r for r in res if r["name"] not in CTL]
+    adj_c = dict(zip([r["name"] for r in cand], holm([r["p"] for r in cand]) if cand else []))
+    adj = [adj_c.get(r["name"], r["p"]) for r in res]
+    print(f"{len(rows)} runs | decision rule: mean independent gain >= {MIN_GAIN}, bootstrap CI lower bound > 0, Holm-adjusted p < {ALPHA}, "
+          f"no family mean below {MAX_FAMILY_LOSS}, engines agree\n")
+    print(f"{'candidate':16s} {'envs':>4s} {'gain (independent)':>20s} {'95% CI':>20s} {'p':>7s} {'Holm p':>7s} {'engine gain':>11s}  verdict")
+    n_acc = 0
+    for r, a in zip(res, adj):
+        why = []
+        if r["mean"] < MIN_GAIN: why.append(f"gain < {MIN_GAIN}")
+        if r["lo"] <= 0: why.append("CI includes 0")
+        if a >= ALPHA: why.append("Holm p >= 0.05")
+        if min(r["fam"].values()) < MAX_FAMILY_LOSS: why.append("family regression")
+        if not agree_ok: why.append("engines disagree")
+        is_ctl = r["name"] in CTL
+        n_acc += (not why) and not is_ctl
+        verdict = ("ACCEPT (evidence only; promotion needs a human)" if not why else "REJECT: " + ", ".join(why))
+        if r["name"] == "tourn_1": verdict = ("CONTROL DETECTED - protocol has power" if not why else "CONTROL NOT DETECTED - protocol lacks power (" + ", ".join(why) + ")")
+        if r["name"] == "null_rerun": verdict = ("CONTROL FALSE POSITIVE - protocol is too lenient" if not why else "control ok: no false positive")
+        print(f"{r['name']:16s} {r['n']:4d} {r['mean']:+20.4f} {'[%+.4f, %+.4f]' % (r['lo'], r['hi']):>20s} {r['p']:7.3f} {a:7.3f} {r['eng']:+11.4f}  "
+              + verdict)
+    print(f"\n{n_acc} of {len(cand)} tested overnight candidates meet the pre-registered rule (controls excluded from the count and from the Holm family).")
+    ctl = {r["name"]: r for r in res}
+    if "null_rerun" in ctl: print(f"negative control (baseline re-run, different learner seeds): gain {ctl['null_rerun']['mean']:+.4f} - this is the noise floor of the protocol")
+    if "tourn_1" in ctl: print(f"positive control (tourn = 1.0, known +0.04-0.06 at 150 generations in earlier work): gain {ctl['tourn_1']['mean']:+.4f}")
+
+
+# ---------------- 4. agreement test ----------------
+def agree(adapter_dir, gens=25):
+    init(adapter_dir)
+    A, engine = _S["A"], _S["engine"]
+    print(f"engine sha256 verified: {_S['digest'][:16]}...")
+    rng, worst = np.random.default_rng(5), {}
+    for fam in RANGES:
+        for _ in range(8):
+            p = {k: float(v) for k, v in {"g": rng.uniform(8, 11), "Gc": rng.uniform(5, 8), "K": rng.uniform(5e-4, 2e-3), "eps": rng.uniform(.1, .5)}.items()}
+            w = engine.World(fam, params=p)
+            X = sample(fam, 500, rng)
+            a, b = w.truth(X), truth(fam, X, p)
+            worst[fam] = max(worst.get(fam, 0.0), float(np.max(np.abs(a - b) / (np.abs(a) + 1e-9))))
+    print("truth functions, max relative difference engine vs independent (random parameters, 500 points each):")
+    for fam, v in worst.items(): print(f"   {fam:9s} {v:.2e}")
+    base = {"params": copy.deepcopy(A.BASE_PARAMS), "procs": copy.deepcopy(A.BASE_PROCS)}
+    envs = A.make_envs("independent", 90000, 10)
+    dpred, dT = [], []
+    for e in envs:
+        t_eng, gd = run_capture(base, e, 0, gens)
+        w = engine.World(e["family"], params=e["params"])
+        X, _ = w.sample(np.random.default_rng(3), 1000, "true")
+        g = engine.Genome(gd["n_in"]); g.nodes = {int(k): v for k, v in gd["nodes"].items()}; g.conns = [list(c) for c in gd["conns"]]; g.meta = dict(gd["meta"]); g.out = gd["out"]
+        dpred.append(float(np.max(np.abs(engine.predict(g, X) - ind_predict(gd, X)) / (np.abs(engine.predict(g, X)) + 1e-9))))
+        dT.append(abs(t_eng - ind_T(gd, e, "agree")))
+    print(f"genome predictor on captured genomes ({len(envs)} runs), max relative difference engine vs independent: {max(dpred):.2e}")
+    print(f"final score: engine's own sample vs independent sample, mean |difference| {np.mean(dT):.4f}, max {np.max(dT):.4f} (sampling noise only)")
+    ok = max(worst.values()) < 1e-6 and max(dpred) < 1e-6 and np.mean(dT) < 0.02
+    print("AGREEMENT:", "PASS" if ok else "FAIL - do not trust either evaluator until explained")
+    return ok
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--mode", required=True, choices=["agree", "controls", "replicate", "summary"])
+    ap.add_argument("--adapter-dir", default="/root/Scratch-rsi/agent_a_evo12")
+    ap.add_argument("--reports", default="/root/Scratch-rsi/agent_a_evo12/overnight_20261129")
+    ap.add_argument("--out", default="ind_out")
+    ap.add_argument("--procs", type=int, default=4)
+    ap.add_argument("--gens", type=int, default=150)
+    ap.add_argument("--envs", type=int, default=20)
+    ap.add_argument("--seeds", type=int, default=2)
+    ap.add_argument("--k", type=int, default=24)
+    a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    if a.mode == "summary":
+        return summary(a.out, a.gens)
+    if a.mode == "agree":
+        return agree(a.adapter_dir)
+    init(a.adapter_dir)
+    A = _S["A"]
+    base = {"params": copy.deepcopy(A.BASE_PARAMS), "procs": copy.deepcopy(A.BASE_PROCS)}
+    progs = {"baseline": (base, 0), "null_rerun": (base, 1000)}  # (program, learner-seed offset base)
+    pos = copy.deepcopy(base); pos["procs"]["tourn"] = 1.0  # known improvement (earlier work: +0.04-0.06 at 150 generations)
+    assert A.static_check(pos)
+    progs["tourn_1"] = (pos, 0)
+    if a.mode == "replicate":
+        top = []
+        for f in glob.glob(os.path.join(a.reports, "report_*.json")):
+            r = json.load(open(f)); top.append((r["validation_gain"], int(os.path.basename(f)[7:-5]), r["candidate_hash"]))
+        top.sort(reverse=True)
+        kept, bad = 0, 0
+        for gain, seed, h in top:
+            if kept >= a.k: break
+            cand = A.mutate(np.random.default_rng(seed), base)
+            if A.program_hash(cand) != h:
+                bad += 1; continue  # integrity: regenerated program must equal the one that was reported
+            progs[f"cand_{seed}"] = (cand, 0); kept += 1
+        print(f"regenerated {kept} top overnight candidates by seed ({bad} skipped: hash mismatch)")
+    json.dump({k: v[0] for k, v in progs.items()}, open(os.path.join(a.out, "programs.json"), "w"), indent=1)
+    envs = A.make_envs("independent", 90000, a.envs)
+    path = os.path.join(a.out, "runs.jsonl")
+    done = set()
+    if os.path.exists(path):
+        for l in open(path):
+            r = json.loads(l); done.add((r["name"], r["env"], r["offset"], r.get("gens")))
+    jobs = [(nm, p, e, off + s, a.gens, "audit-v1") for nm, (p, off) in progs.items() for e in envs for s in range(a.seeds)
+            if (nm, e["id"], off + s, a.gens) not in done]
+    print(f"{len(jobs)} runs to do ({len(done)} already done) on {a.procs} processes; independent environments: {len(envs)}", flush=True)
+    t0 = time.time()
+    with mp.Pool(a.procs, initializer=init, initargs=(a.adapter_dir,)) as pool, open(path, "a") as f:
+        for i, r in enumerate(pool.imap_unordered(task, jobs), 1):
+            f.write(json.dumps(r) + "\n"); f.flush()
+            if i % 20 == 0: print(f"   {i}/{len(jobs)} runs, {time.time() - t0:.0f}s", flush=True)
+    summary(a.out, a.gens)
+
+
+if __name__ == "__main__":
+    main()
