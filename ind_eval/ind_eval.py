@@ -202,6 +202,8 @@ def run_capture(prog, env, offset, gens):
     kw, orig_lsq = ({"refine_mode": "lsq"} if lsq else {}), engine.lsq_ops
     if lsq and lsq["kind"] == "program":
         engine.lsq_ops = make_program_lsq(engine, lsq["text"])
+    elif lsq and lsq.get("ridge") is not None:
+        engine.lsq_ops = (lambda g, X, y, _o=orig_lsq, _r=float(lsq["ridge"]): _o(g, X, y, ridge=_r))
     seen, orig = [], engine.Evaluator.true_score
 
     def capture(self, g):
@@ -276,7 +278,7 @@ def summary(out, gens=150, agree_ok=True):
         ci = boot_ci(d)
         fm = {f: float(np.mean([x for e, x in zip(envs, d) if fam[e] == f])) for f in sorted({fam[e] for e in envs})}
         res.append(dict(name=nm, n=len(d), mean=float(d.mean()), lo=float(ci[0]), hi=float(ci[1]), p=perm_p(d), eng=float(de.mean()), fam=fm))
-    CTL = ("null_rerun", "tourn_1", "lsq_engine")
+    CTL = ("null_rerun", "tourn_1", "lsq_engine", "lsq_ridge9", "lsq_ridge3")
     cand = [r for r in res if r["name"] not in CTL]
     adj_c = dict(zip([r["name"] for r in cand], holm([r["p"] for r in cand]) if cand else []))
     adj = [adj_c.get(r["name"], r["p"]) for r in res]
@@ -295,6 +297,7 @@ def summary(out, gens=150, agree_ok=True):
         n_acc += (not why) and not is_ctl
         verdict = ("ACCEPT (evidence only; promotion needs a human)" if not why else "REJECT: " + ", ".join(why))
         if r["name"] == "tourn_1": verdict = ("CONTROL DETECTED - protocol has power" if not why else "CONTROL NOT DETECTED - protocol lacks power (" + ", ".join(why) + ")")
+        if r["name"] in ("lsq_ridge9", "lsq_ridge3"): verdict = "ABLATION: engine fit with a different ridge value"
         if r["name"] == "lsq_engine": verdict = ("REFERENCE: hand-written analytic fit (known large gain) detected" if not why else "REFERENCE NOT DETECTED (" + ", ".join(why) + ")")
         if r["name"] == "null_rerun": verdict = ("CONTROL FALSE POSITIVE - protocol is too lenient" if not why else "control ok: no false positive")
         print(f"{r['name']:16s} {r['n']:4d} {r['mean']:+20.4f} {'[%+.4f, %+.4f]' % (r['lo'], r['hi']):>20s} {r['p']:7.3f} {a:7.3f} {r['eng']:+11.4f}  "
@@ -303,14 +306,15 @@ def summary(out, gens=150, agree_ok=True):
     for r in res:
         if abs(r["mean"]) >= 0.1:
             print(f"per-world mean gain, {r['name']}: " + ", ".join(f"{f} {v:+.3f}" for f, v in r["fam"].items()))
-    if {"lsq_discovered", "lsq_engine"} <= {r["name"] for r in res}:
-        e1, d1 = gains(rows, cand="lsq_discovered"); e2, d2 = gains(rows, cand="lsq_engine")
-        common = sorted(set(e1) & set(e2))
-        if len(common) >= 3:
-            diff = np.array([d1[e1.index(e)] - d2[e2.index(e)] for e in common])
-            lo, hi = boot_ci(diff)
-            print(f"discovered program minus hand-written analytic fit (paired over {len(common)} environments): {diff.mean():+.4f}  95% CI [{lo:+.4f}, {hi:+.4f}]"
-                  + ("  -> no detectable difference" if lo <= 0 <= hi else ""))
+    for other in ("lsq_engine", "lsq_ridge9", "lsq_ridge3"):
+        if {"lsq_discovered", other} <= {r["name"] for r in res}:
+            e1, d1 = gains(rows, cand="lsq_discovered"); e2, d2 = gains(rows, cand=other)
+            common = sorted(set(e1) & set(e2))
+            if len(common) >= 3:
+                diff = np.array([d1[e1.index(e)] - d2[e2.index(e)] for e in common])
+                lo, hi = boot_ci(diff)
+                print(f"discovered program minus {other} (paired over {len(common)} environments): {diff.mean():+.4f}  95% CI [{lo:+.4f}, {hi:+.4f}]"
+                      + ("  -> no detectable difference" if lo <= 0 <= hi else ("  -> discovered better" if lo > 0 else "  -> discovered worse")))
     ctl = {r["name"]: r for r in res}
     if "null_rerun" in ctl: print(f"negative control (baseline re-run, different learner seeds): gain {ctl['null_rerun']['mean']:+.4f} - this is the noise floor of the protocol")
     if "tourn_1" in ctl: print(f"positive control (tourn = 1.0, known +0.04-0.06 at 150 generations in earlier work): gain {ctl['tourn_1']['mean']:+.4f}")
@@ -361,6 +365,8 @@ def main():
     ap.add_argument("--envs", type=int, default=20)
     ap.add_argument("--seeds", type=int, default=2)
     ap.add_argument("--k", type=int, default=24)
+    ap.add_argument("--env-base", type=int, default=90000, help="use e.g. 95000 for a NEW set of environments (confirmation)")
+    ap.add_argument("--only", default=None, help="comma list of program names to run, e.g. baseline,lsq_engine,lsq_discovered")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     if a.mode == "summary":
@@ -386,6 +392,8 @@ def main():
         eng = copy.deepcopy(base); eng["lsq"] = {"kind": "engine"}
         dis = copy.deepcopy(base); dis["lsq"] = {"kind": "program", "text": text}
         progs["lsq_engine"] = (eng, 0)
+        for nm, rv in (("lsq_ridge9", 1e-9), ("lsq_ridge3", 1e-3)):  # same engine fit, different regulariser
+            ab = copy.deepcopy(base); ab["lsq"] = {"kind": "engine", "ridge": rv}; progs[nm] = (ab, 0)
         progs["lsq_discovered"] = (dis, 0)
     if a.mode == "replicate":
         top = []
@@ -401,7 +409,10 @@ def main():
             progs[f"cand_{seed}"] = (cand, 0); kept += 1
         print(f"regenerated {kept} top overnight candidates by seed ({bad} skipped: hash mismatch)")
     json.dump({k: v[0] for k, v in progs.items()}, open(os.path.join(a.out, "programs.json"), "w"), indent=1)
-    envs = A.make_envs("independent", 90000, a.envs)
+    if a.only:
+        keep = set(a.only.split(","))
+        progs = {k: v for k, v in progs.items() if k in keep}
+    envs = A.make_envs("independent", a.env_base, a.envs)
     path = os.path.join(a.out, "runs.jsonl")
     done = set()
     if os.path.exists(path):
