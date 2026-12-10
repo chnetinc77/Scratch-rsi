@@ -210,3 +210,32 @@ Note this program has no ridge term - on rank-deficient M the solve fails and th
 **NEXT:** (1) harvest on the VPS (60 envs x 100 gens); (2) `discover_from_experience.py --vocabs L0,L1 --seeds 6` ; (3) test the best program with `ind_eval.py --mode discovered --program ...`;
 (4) `improver_test.py` (learned vs fixed operator rates); (5) close the loop: let Agent A's own improver adopt a discovered program through a gate and record the diff/approval chain;
 (6) compounding: use the solver as a building block and search the next capability (structure search is the remaining weakness); (7) isolated source mutation only with PrivateNetwork=yes + nft guard.
+
+
+## 11. UPDATE 10 Dec 2026 - replication finished; discovered program vs hand-written fit
+**Replication of the top-24 overnight winners (VPS, 30 independent environments x 2 seeds x 150 generations) finished: none passes** (best cand_5000 +0.033 [-0.032, +0.099]; all Holm p = 1.0).
+Read as "no large effects" (minimum detectable gain about 0.083); small effects are below this evaluator's resolution. Harvest on the VPS: 504 training / 216 held-out problems from 60
+environments (columns 2-6). `discover_from_experience.py --vocabs L0,L1 --seeds 6` was started (PIDs 748208/748209) - read it with `python3 discover_from_experience.py --out exp_out --summary`.
+**Unexpected, POST HOC (to be confirmed):** paired over the same 30 environments, discovered program minus hand-written analytic fit = +0.0609 [+0.0134, +0.1137]; per-world: drop +0.211 vs +0.090,
+pendulum +0.316 vs +0.131, gravity/orbit/fall equal. The contrast was added to the summary after seeing the first numbers, so it is NOT confirmatory. Hypothesis: the discovered program regularises
+less (ridge 1e-8 on raw columns) than the engine's fit (unit-norm columns, ridge 1e-6), which matters where an exact law is representable (drop, pendulum). Sandbox ablation (5 envs x 40 gens, new
+environment set): discovered +0.428, engine fit with ridge 1e-9 +0.429 (difference -0.0004), engine fit with ridge 1e-3 +0.085 -> the result is extremely sensitive to the regulariser.
+**New in `ind_eval.py`:** program names `lsq_ridge9`, `lsq_ridge3` (engine fit with ridge 1e-9 / 1e-3) as ablations; `--env-base` (a NEW set of environments for confirmation); `--only` (restrict programs);
+summary prints discovered minus each engine-fit variant. **Confirmation run (pre-specified rule: confirmed iff the paired CI lower bound > 0 on the new environments):**
+`cd ~/Scratch-rsi/ind_eval && nohup nice -n 10 python3 ind_eval.py --mode discovered --from-results ../discovery/discovery_out/results.jsonl --env-base 95000 --envs 40 --seeds 2 --procs 3 --out ind_conf --only baseline,lsq_engine,lsq_ridge9,lsq_ridge3,lsq_discovered > conf.txt 2>&1 &`
+Interpretation if confirmed: the search tuned a regulariser better than my hand-set default (a narrow, real result: discovery of a better fit procedure than the human-designed one) - but it is mostly a constant, so do not
+describe it as a new algorithm.
+
+
+## 12. UPDATE 10 Dec 2026 (night) - confirmation did NOT confirm; metric bug found in experience-grounded discovery
+**Confirmation on 40 NEW environments x 2 seeds x 150 generations (VPS, independent evaluator, rule fixed in advance: paired CI lower bound > 0):** discovered program +0.3097 [+0.226, +0.400];
+hand-written fit +0.2863 [+0.205, +0.377]; engine fit with ridge 1e-9 +0.3204; engine fit with ridge 1e-3 -0.0304 (no gain). Discovered minus hand-written +0.0233 [-0.0015, +0.0536] -> NOT confirmed
+(the earlier +0.061 was a post-hoc regression to the mean); discovered minus ridge-1e-9 -0.0108 [-0.051, +0.021] -> same. Conclusion: the discovered program is equivalent to the engine's fit with a small ridge; the
+gain over the baseline learner (about +0.3, held-out, independent evaluator, two environment sets) is real; the improvement over the hand-written fit is not established. The fit is extremely sensitive to the
+regulariser (1e-3 destroys the gain). **Bug:** `discover_from_experience.py` first VPS run reported regrets of -1192 and -2470 and "6/6 reached" for both vocabularies: ~1% of harvested problems are degenerate
+(OLS itself fails, held-out error clipped at 1.0), the old regret divided by (1 - err_ols + 1e-9) ~ 1e-9 and those problems dominated; the printed "best" programs (`COLNORM(M)*c`, a DIAG expression) are poor (sandbox re-score: shortfall
+0.76, fail on 42% of problems where OLS works). DO NOT test them. Fixed: `array_gp.Bench.regret` is now a bounded per-problem shortfall (denominator floor 0.05, clipped to [0,1]); new `discovery/reeval_experience.py` re-scores every stored program on
+the held-out harvested problems (non-degenerate shortfall, typical, failure rate) and prints the L0 vs L1 comparison with a Fisher test. Earlier synthetic-benchmark results used the old formula where OLS error was ~0.01 (no failures), so they stand
+(L1 3/4 vs L0 0/6, p = 0.033; the stored programs name `SOLVE`/`GRAM`/`CORR` for the solved runs).
+**NEXT:** run `reeval_experience.py` on the VPS results (no new search needed); if L1 programs are real solvers the L0-vs-L1 result is replicated on the agent's own experience; then close the loop (gate + approval trail),
+improver-level test (`improver_test.py`, not yet run), compounding search for the next capability.

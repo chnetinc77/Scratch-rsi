@@ -183,8 +183,11 @@ class Bench:
         return float(self.err(prog).mean() + 0.002 * len(prog["code"]))
 
     def regret(self, prog):
-        e = self.err(prog, "test", raw=True)  # regret is always measured on the raw weights, no shaping
-        return float(np.mean((e - self.ols_te) / (1 - self.ols_te + 1e-9)))
+        """Mean per-problem SHORTFALL against ordinary least squares on held-out rows, measured on the raw weights (no shaping).
+        Each term is (err - err_ols) / max(1 - err_ols, 0.05), clipped to [0, 1]: 0 = as good as OLS, 1 = as bad as predicting zero.
+        Bounded and floored on purpose: the earlier unbounded version divided by ~1e-9 on the ~1% of harvested problems where OLS itself fails."""
+        e = self.err(prog, "test", raw=True)
+        return float(np.mean(np.clip((e - self.ols_te) / np.maximum(1.0 - self.ols_te, 0.05), 0.0, 1.0)))
 
 
 MUT = ["op", "arg", "const", "insert", "delete", "crossover"]
