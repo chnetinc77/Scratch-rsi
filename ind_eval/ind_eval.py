@@ -109,7 +109,9 @@ def ind_T(gd, env, key, n=4000):
     seed = int(hashlib.sha256(f"{key}|{env['id']}".encode()).hexdigest()[:12], 16)  # independent random stream per environment
     rng = np.random.default_rng(seed)
     X = sample(env["family"], n, rng)
-    return score(ind_predict(gd, X), truth(env["family"], X, env["params"]))
+    y = truth(env["family"], X, env["params"])
+    if gd.get("feat"): X = np.column_stack([X, feat_apply(gd["feat"], X)])
+    return score(ind_predict(gd, X), y)
 
 
 # ---------------- 1b. safe interpreter for programs discovered by discovery/array_gp.py ----------------
@@ -182,6 +184,46 @@ def make_program_lsq(engine, text):
     return lsq_ops
 
 
+# ---------------- 1c. engineered input features (level-2 programs from discovery/feature_gp.py) ----------------
+_UN = ["NEG", "SQ", "SQRT", "LOG", "EXP", "INV", "SIN", "COS"]
+_BI = ["ADD", "SUB", "MUL", "DIV"]
+_OPS = _UN + _BI
+
+
+def _fop(name, a, b):
+    with np.errstate(all="ignore"):
+        if name == "NEG": r = -a
+        elif name == "SQ": r = a * a
+        elif name == "SQRT": r = np.sqrt(np.abs(a))
+        elif name == "LOG": r = np.log(np.abs(a) + 1e-6)
+        elif name == "EXP": r = np.exp(np.clip(a, -20, 20))
+        elif name == "INV": r = 1.0 / np.where(np.abs(a) < 1e-6, 1e-6, a)
+        elif name == "SIN": r = np.sin(a)
+        elif name == "COS": r = np.cos(a)
+        elif name == "ADD": r = a + b
+        elif name == "SUB": r = a - b
+        elif name == "MUL": r = a * b
+        else: r = a / np.where(np.abs(b) < 1e-6, 1e-6, b)
+    return np.clip(np.nan_to_num(r, nan=0.0, posinf=1e6, neginf=-1e6), -1e6, 1e6)
+
+
+def feat_apply(spec, X, k_out=4):
+    """whitelisted column operations on the raw inputs; returns the last k_out created columns (same semantics as feature_gp.features)"""
+    n = len(X)
+    regs = [X[:, i] for i in range(X.shape[1])] + [np.full(n, c) for c in spec["consts"]]
+    created = []
+    for op, a, b in spec["code"]:
+        r = _fop(_OPS[op % len(_OPS)], regs[a % len(regs)], regs[b % len(regs)])
+        regs.append(r); created.append(r)
+    return np.column_stack(created[-k_out:]) if created else np.zeros((n, 0))
+
+
+def feat_spec(prog, family):
+    f = prog.get("features")
+    if not f: return None
+    return f if "code" in f else f.get(family)  # one program for every world, or {world: program}
+
+
 # ---------------- 2. harness: run a candidate program through the protected engine, capture its final genome ----------------
 _S = {}
 
@@ -198,6 +240,20 @@ def run_capture(prog, env, offset, gens):
     P = prog["params"]
     alg = {k: P[k] for k in engine.DEFAULT_ALG}
     hooks = engine.Hooks({name: A.fn(prog["procs"][name], lo, hi) for name, (vars_, lo, hi) in A.PROCS.items()})
+    fspec = feat_spec(prog, env["family"])
+    orig_sample, orig_evinit, orig_est, n_feat = engine.World.sample, engine.Evaluator.__init__, engine.estimate_constant, 0
+    if fspec:
+        n_feat = feat_apply(fspec, np.ones((3, len(RANGES[env["family"]])))).shape[1]
+
+        def sample_aug(self, rng, n, mode, window=None):
+            X, y = orig_sample(self, rng, n, mode, window)
+            return np.column_stack([X, feat_apply(fspec, X)]), y  # engineered columns appended to the raw inputs
+
+        def evinit_aug(self, world, *a_, **k_):
+            orig_evinit(self, world, *a_, **k_)
+            self.n_in += n_feat
+        engine.World.sample, engine.Evaluator.__init__ = sample_aug, evinit_aug
+        engine.estimate_constant = lambda world, g: 0.0  # logging-only diagnostic that feeds RAW rows to the genome; irrelevant to learning or scoring
     lsq = prog.get("lsq")  # None | {"kind": "engine"} | {"kind": "program", "text": ...}
     kw, orig_lsq = ({"refine_mode": "lsq"} if lsq else {}), engine.lsq_ops
     if lsq and lsq["kind"] == "program":
@@ -218,9 +274,12 @@ def run_capture(prog, env, offset, gens):
     finally:
         engine.Evaluator.true_score = orig
         engine.lsq_ops = orig_lsq
+        engine.World.sample, engine.Evaluator.__init__, engine.estimate_constant = orig_sample, orig_evinit, orig_est
     t_log = float(log[-1]["T"])
     g = next(g for g, t in reversed(seen) if t == t_log)  # the genome that produced the engine's reported final T
-    return t_log, genome_to_dict(g)
+    gd = genome_to_dict(g)
+    if fspec: gd["feat"] = fspec  # the independent evaluator must build the same input columns from the raw inputs
+    return t_log, gd
 
 
 def task(args):
@@ -306,14 +365,16 @@ def summary(out, gens=150, agree_ok=True):
     for r in res:
         if abs(r["mean"]) >= 0.1:
             print(f"per-world mean gain, {r['name']}: " + ", ".join(f"{f} {v:+.3f}" for f, v in r["fam"].items()))
-    for other in ("lsq_engine", "lsq_ridge9", "lsq_ridge3"):
-        if {"lsq_discovered", other} <= {r["name"] for r in res}:
-            e1, d1 = gains(rows, cand="lsq_discovered"); e2, d2 = gains(rows, cand=other)
+    present = {r["name"] for r in res}
+    for disc in sorted(n for n in present if n.startswith("lsq_discovered") or n == "lsq_feat"):
+      for other in ("lsq_engine", "lsq_ridge9", "lsq_ridge3") + tuple(n for n in sorted(present) if n.startswith("lsq_discovered") and n < disc):
+        if {disc, other} <= present:
+            e1, d1 = gains(rows, cand=disc); e2, d2 = gains(rows, cand=other)
             common = sorted(set(e1) & set(e2))
             if len(common) >= 3:
                 diff = np.array([d1[e1.index(e)] - d2[e2.index(e)] for e in common])
                 lo, hi = boot_ci(diff)
-                print(f"discovered program minus {other} (paired over {len(common)} environments): {diff.mean():+.4f}  95% CI [{lo:+.4f}, {hi:+.4f}]"
+                print(f"{disc} minus {other} (paired over {len(common)} environments): {diff.mean():+.4f}  95% CI [{lo:+.4f}, {hi:+.4f}]"
                       + ("  -> no detectable difference" if lo <= 0 <= hi else ("  -> discovered better" if lo > 0 else "  -> discovered worse")))
     ctl = {r["name"]: r for r in res}
     if "null_rerun" in ctl: print(f"negative control (baseline re-run, different learner seeds): gain {ctl['null_rerun']['mean']:+.4f} - this is the noise floor of the protocol")
@@ -354,7 +415,9 @@ def agree(adapter_dir, gens=25):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", required=True, choices=["agree", "controls", "replicate", "discovered", "summary"])
+    ap.add_argument("--mode", required=True, choices=["agree", "controls", "replicate", "discovered", "features", "summary"])
+    ap.add_argument("--features-from", default=None, help="results.jsonl of discovery/feature_gp.py: best program per world")
+    ap.add_argument("--families", default=None, help="restrict to these worlds, e.g. drop,pendulum")
     ap.add_argument("--program", default=None, help="discovered program text (see discovery_out/results.jsonl)")
     ap.add_argument("--from-results", default=None, help="results.jsonl of discovery_run.py: use its lowest-regret L1 program")
     ap.add_argument("--adapter-dir", default="/root/Scratch-rsi/agent_a_evo12")
@@ -366,6 +429,7 @@ def main():
     ap.add_argument("--seeds", type=int, default=2)
     ap.add_argument("--k", type=int, default=24)
     ap.add_argument("--env-base", type=int, default=90000, help="use e.g. 95000 for a NEW set of environments (confirmation)")
+    ap.add_argument("--tag", default="", help="name suffix for the program under test, e.g. exp -> lsq_discovered_exp (lets several discovered programs share one results folder)")
     ap.add_argument("--only", default=None, help="comma list of program names to run, e.g. baseline,lsq_engine,lsq_discovered")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -394,7 +458,18 @@ def main():
         progs["lsq_engine"] = (eng, 0)
         for nm, rv in (("lsq_ridge9", 1e-9), ("lsq_ridge3", 1e-3)):  # same engine fit, different regulariser
             ab = copy.deepcopy(base); ab["lsq"] = {"kind": "engine", "ridge": rv}; progs[nm] = (ab, 0)
-        progs["lsq_discovered"] = (dis, 0)
+        progs["lsq_discovered" + (f"_{a.tag}" if a.tag else "")] = (dis, 0)
+    if a.mode == "features":
+        best = {}
+        for l in open(a.features_from):
+            r = json.loads(l)
+            if r["world"] not in best or r["error"] < best[r["world"]]["error"]: best[r["world"]] = r
+        fm = {w: r["prog"] for w, r in best.items()}
+        print("feature programs under test (best fresh-environment error per world):")
+        for w, r in best.items(): print(f"   {w}: error {r['error']:.4f} vs raw {r['raw_error']:.4f} | {r['program']}")
+        eng = copy.deepcopy(base); eng["lsq"] = {"kind": "engine"}
+        ft = copy.deepcopy(eng); ft["features"] = fm
+        progs = {"baseline": (base, 0), "lsq_engine": (eng, 0), "lsq_feat": (ft, 0)}
     if a.mode == "replicate":
         top = []
         for f in glob.glob(os.path.join(a.reports, "report_*.json")):
@@ -412,7 +487,11 @@ def main():
     if a.only:
         keep = set(a.only.split(","))
         progs = {k: v for k, v in progs.items() if k in keep}
-    envs = A.make_envs("independent", a.env_base, a.envs)
+    if a.families:
+        fams = set(a.families.split(","))
+        envs = [e for e in A.make_envs("independent", a.env_base, 8 * a.envs) if e["family"] in fams][:a.envs]
+    else:
+        envs = A.make_envs("independent", a.env_base, a.envs)
     path = os.path.join(a.out, "runs.jsonl")
     done = set()
     if os.path.exists(path):

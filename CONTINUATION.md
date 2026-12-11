@@ -239,3 +239,39 @@ the held-out harvested problems (non-degenerate shortfall, typical, failure rate
 (L1 3/4 vs L0 0/6, p = 0.033; the stored programs name `SOLVE`/`GRAM`/`CORR` for the solved runs).
 **NEXT:** run `reeval_experience.py` on the VPS results (no new search needed); if L1 programs are real solvers the L0-vs-L1 result is replicated on the agent's own experience; then close the loop (gate + approval trail),
 improver-level test (`improver_test.py`, not yet run), compounding search for the next capability.
+
+
+## 13. UPDATE 11 Dec 2026 - experience-grounded program verified; where the remaining weakness is
+**VPS (independent evaluator, original 30 environments x 2 seeds x 150 generations):** program discovered from the learner's OWN harvested problems
+(`m1 = ADDI(M,c0); v1 = CORR(m1,t); m2 = GRAM(m1); v2 = SOLVE(m2,v1)`, consts 0.00042/0.057/2.7e-08; chosen on held-out harvested problems, not on these environments)
+= `lsq_discovered_exp` **+0.3200 [+0.221, +0.426]**, engine score agrees; minus hand-written fit +0.0203 [-0.0075, +0.0527]; minus the first discovered program -0.0405 [-0.0906, +0.0051] (all n.s.).
+Chain verified end to end: harvest own problems -> search (no hand-made generator) -> independent evaluation. Still: vocabulary L1 is human-chosen, integration is by harness, the result equals the hand-written fit.
+Re-scoring of the 12 experience-grounded programs (robust metric): L1 4/6 real solvers vs L0 0/6 (p = 0.061); synthetic run 3/4 vs 0/6 (p = 0.033); pooled informal 7/10 vs 0/12 (p ~ 0.0007). Two of the L1
+solvers use `ADDI(M, c)` (constant added to the data matrix before solving) and never failed on a singular problem; the two plain normal-equation solvers failed on 0.5% of problems.
+`improver_test.py` (learned vs fixed operator rates, 16 paired seeds, budget 120k, 2 procs) was launched on the VPS (PID 1217298); read with `python3 improver_test.py --out improver_out --summary` (about 1.5 h).
+**Headroom beyond least squares (sandbox, 540 harvested problems, engine-style relative absolute error):** an L1-style robust fit (IRLS) lowers held-out fit error by 4.1% and wins on 64% of problems; larger ridge is far
+worse (+69% at 1e-4, +830% at 1e-2). With the engine's score T = 1/(1+20*err) and err ~ 0.05 that is worth only about +0.01 in T (my arithmetic, not measured) - far below this evaluator's resolution (~0.08). Weights are no longer the bottleneck.
+**Where the shortfall is (sandbox, 4 environments per world, 150 generations, absolute T, independent evaluator):** with the analytic fit: fall 0.98, gravity 0.985, orbit 0.96, **drop 0.52, pendulum 0.57**
+(baseline without the fit: 0.29-0.99). Drop and pendulum need nonlinear structure (exponential saturation; elliptic-integral angle dependence), not better weights. Tool: `ind_eval/weakness_report.py --out ind_out` prints this table from VPS data.
+**NEXT:** (1) run `weakness_report.py` on `ind_out` (30+ environments) to confirm the ranking; (2) level-2 compounding experiment: search over feature-construction programs (column operations on raw inputs) that use the discovered solver as a
+building block, targeting drop/pendulum, with the solver-as-block vs no-solver-block comparison as the compounding measurement - vocabulary will be disclosed as human-chosen; (3) close the loop with an adoption gate + hash-chained approval trail;
+(4) improver-level result from `improver_test.py`; (5) isolated source mutation only with PrivateNetwork=yes in addition to the nft guard.
+
+
+## 14. UPDATE 11 Dec 2026 (late) - LEVEL 2: search-found structure lifts the learner in its two weak worlds (SANDBOX ONLY, needs VPS confirmation)
+**Diagnosis first (measured):** on the VPS `weakness_report.py` (6 environments per world) confirms pendulum (gap 0.37) and drop (gap 0.27) as the weak worlds; fall/gravity/orbit are ~0.98.
+Sandbox: 4x the search budget barely helps (drop 0.48 -> 0.51, pendulum 0.61 -> 0.69, 3 environments each) -> the shortfall is missing STRUCTURE, not search budget.
+**New `discovery/feature_gp.py`:** search over programs of column operations (NEG SQ SQRT LOG EXP INV SIN COS ADD SUB MUL DIV, 3 evolvable constants, a target-view gene) on the raw inputs; the discovered ridge-normal-equations
+solver is a FIXED BLOCK (FIT on RMS-normalised columns, per environment); fitness = held-out relative absolute error across training environments of one world; reported on FRESH environments. Sandbox, 12,000 evaluations (~12 s):
+pendulum raw-input error 0.0857 -> **0.0079** with `f1 = LOG(x0); f2 = EXP(x1)` (log view; both seeds, noise floor ~0.008); drop 0.0651 -> **0.0109** with `f1 = DIV(x0, x2); f2 = LOG(x0)` (height/mass = the drag exponent's argument; both seeds).
+**Wiring into the real learner (outside the engine, engine file untouched):** `ind_eval.py` appends the engineered columns to the learner's inputs by wrapping `World.sample` and `Evaluator.__init__`, stubs the logging-only
+`estimate_constant` (it feeds raw rows to the genome), and the independent evaluator rebuilds the same columns. New mode `--mode features --features-from <feature_gp results.jsonl> --families drop,pendulum`.
+**Sandbox result (150 generations, 10 independent environments drop+pendulum, 1 seed, independent evaluator):** absolute T drop 0.603 -> 0.746, pendulum 0.515 -> 0.823; `lsq_feat` minus `lsq_engine` **+0.226 [+0.107, +0.355]** (paired, 10 environments).
+**Caveats (all binding):** (1) 10 environments x 1 seed in a sandbox - NOT yet verified on the VPS; (2) feature programs are per-world and were applied by world label (oracle routing); a deployable version must choose among a library of programs by held-out validation on the agent's own data;
+(3) the search data came from the independent implementation with 1% noise on full-range uniform inputs, not from the engine's own proxy observations - the strict "own experience" version should harvest (X, y) from `World.sample` on training-range environments;
+(4) the operation vocabulary and the solver block are human-chosen; the programs are physically sensible but small (2 features); (5) held-out environments of the SAME two worlds, not new worlds.
+**NEXT:** VPS confirmation with a rule fixed in advance (confirmed iff paired CI lower bound > 0 for lsq_feat minus lsq_engine on 40 NEW environments x 2 seeds, env-base 95000, drop+pendulum):
+`cd ~/Scratch-rsi/discovery && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 feature_gp.py --worlds pendulum,drop --seeds 3 --budget 30000 --out level2_out` then
+`cd ~/Scratch-rsi/ind_eval && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 nohup nice -n 10 python3 ind_eval.py --mode features --features-from ../discovery/level2_out/results.jsonl --families drop,pendulum --env-base 95000 --envs 40 --seeds 2 --procs 3 --out ind_feat > feat.txt 2>&1 &`.
+Then: feature library + selection by the agent's own held-out validation (removes oracle routing), harvest-based data source, adoption gate with hash-chained approval trail, and a no-solver-block control for the compounding claim.
+Performance note: numpy on the VPS ran ~5-10x slower per call than in the sandbox (shared cores, probably multi-threaded BLAS oversubscription on tiny matrices); set OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 for every job. `improver_test.py` runs at ~20+ min per run on the VPS, so 32 runs on 2 processes would take 5+ hours; restart with single-threaded BLAS (resumable).
