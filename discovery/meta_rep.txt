@@ -1,0 +1,4 @@
+nohup: ignoring input
+phase 1: 0 runs on 3 processes
+REPLICATION on new seeds 40000..40031: candidate 8 [0.5652, 0.117, 0.104, 0.105, 0.0873, 0.0216] vs uniform
+phase 2: 64 runs on FRESH seeds

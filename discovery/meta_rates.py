@@ -39,12 +39,12 @@ def load(out):
 def cost(r): return r["found_at"] if r["found_at"] is not None else 2 * r["budget"]
 
 
-def summary(out):
+def summary(out, best_override=None):
     rows = load(out)
     tr = [r for r in rows if r["phase"] == "train"]
-    if not tr:
+    if not tr and best_override is None:
         print("no results yet"); return
-    print(f"operator order: {G.MUT}\n\nPHASE 1 - candidates judged on TRAINING seeds (lower mean cost = better)")
+    if tr: print(f"operator order: {G.MUT}\n\nPHASE 1 - candidates judged on TRAINING seeds (lower mean cost = better)")
     C = {}
     for r in tr: C.setdefault(r["cid"], []).append(r)
     ranked = sorted(C.items(), key=lambda kv: (np.mean([cost(r) for r in kv[1]]), np.mean([r["regret"] for r in kv[1]])))
@@ -52,7 +52,7 @@ def summary(out):
         print(f"  cand {cid:2d} rates {R[0]['rates']}  reached {sum(r['found_at'] is not None for r in R)}/{len(R)}  mean cost {np.mean([cost(r) for r in R]):8.0f}  mean final regret {np.mean([r['regret'] for r in R]):+.3f}")
     te = [r for r in rows if r["phase"] == "test"]
     if te:
-        best = ranked[0][0]
+        best = best_override if best_override is not None else ranked[0][0]
         U = {r["seed"]: r for r in te if r["cid"] == 0}
         B = {r["seed"]: r for r in te if r["cid"] == best}
         seeds = sorted(set(U) & set(B))
@@ -76,17 +76,19 @@ if __name__ == "__main__":
     ap.add_argument("--procs", type=int, default=3)
     ap.add_argument("--out", default="meta_out")
     ap.add_argument("--summary", action="store_true")
+    ap.add_argument("--best", type=int, default=None, help="REPLICATION: skip training, test this candidate index (from the original run) against uniform on NEW seeds")
+    ap.add_argument("--test-base", type=int, default=30000, help="first seed of the test set (use e.g. 40000 for a fresh replication)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     if a.summary:
-        summary(a.out); raise SystemExit
+        summary(a.out, a.best); raise SystemExit
     rng = np.random.default_rng(12345)
     cands = [np.full(len(G.MUT), 1.0 / len(G.MUT))]  # candidate 0 = uniform (the reference)
     for _ in range(a.candidates):
         v = rng.dirichlet(np.ones(len(G.MUT))) * 0.88 + 0.02  # every operator keeps at least 2%
         cands.append(v / v.sum())
     done = {(r["phase"], r["cid"], r["seed"]) for r in load(a.out)}
-    jobs = [(c, cands[c], 20000 + s, a.budget, a.out, "train") for c in range(len(cands)) for s in range(a.train_seeds) if ("train", c, 20000 + s) not in done]
+    jobs = [] if a.best is not None else [(c, cands[c], 20000 + s, a.budget, a.out, "train") for c in range(len(cands)) for s in range(a.train_seeds) if ("train", c, 20000 + s) not in done]
     print(f"phase 1: {len(jobs)} runs on {a.procs} processes", flush=True)
     with mp.Pool(a.procs) as pool:
         for i, r in enumerate(pool.imap_unordered(job, jobs), 1):
@@ -94,9 +96,13 @@ if __name__ == "__main__":
         C = {}
         for r in load(a.out):
             if r["phase"] == "train": C.setdefault(r["cid"], []).append(r)
-        best = min(C, key=lambda c: (np.mean([cost(r) for r in C[c]]), np.mean([r["regret"] for r in C[c]])))
-        print(f"best on training seeds: candidate {best} {C[best][0]['rates']} (uniform = candidate 0)", flush=True)
-        jobs = [(c, cands[c], 30000 + s, a.budget, a.out, "test") for c in sorted({0, best}) for s in range(a.test_seeds) if ("test", c, 30000 + s) not in done]
+        if a.best is not None:
+            best = a.best
+            print(f"REPLICATION on new seeds {a.test_base}..{a.test_base + a.test_seeds - 1}: candidate {best} {[round(float(x), 4) for x in cands[best]]} vs uniform", flush=True)
+        else:
+            best = min(C, key=lambda c: (np.mean([cost(r) for r in C[c]]), np.mean([r["regret"] for r in C[c]])))
+            print(f"best on training seeds: candidate {best} {C[best][0]['rates']} (uniform = candidate 0)", flush=True)
+        jobs = [(c, cands[c], a.test_base + s, a.budget, a.out, "test") for c in sorted({0, best}) for s in range(a.test_seeds) if ("test", c, a.test_base + s) not in done]
         print(f"phase 2: {len(jobs)} runs on FRESH seeds", flush=True)
         for i, r in enumerate(pool.imap_unordered(job, jobs), 1):
             if i % 10 == 0: print(f"   {i}/{len(jobs)}", flush=True)

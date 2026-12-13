@@ -1,0 +1,6 @@
+nohup: ignoring input
+Traceback (most recent call last):
+  File "/root/Scratch-rsi/discovery/feature_transfer.py", line 85, in <module>
+    uniform = np.full(len(F.KINDS), 1.0 / len(F.KINDS))
+                          ^^^^^^^
+AttributeError: module 'feature_gp' has no attribute 'KINDS'
