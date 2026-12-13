@@ -284,7 +284,7 @@ if __name__ == "__main__":
     json.dump(res, open(a.out, "w"), indent=1)
 
 
-def search_aging(seed, budget=60000, pop=150, thr=0.05, easy=True, shape=True, every=2000, deadline=None, adapt=False, bench=None):
+def search_aging(seed, budget=60000, pop=150, thr=0.05, easy=True, shape=True, every=2000, deadline=None, adapt=False, bench=None, rates=None):
     """Regularised (aging) evolution: the oldest individual dies, not the worst - protects diversity from collapse."""
     rng = np.random.default_rng(seed + 4242)
     B = bench if bench is not None else Bench(seed, shape=shape, easy=easy)
@@ -303,6 +303,8 @@ def search_aging(seed, budget=60000, pop=150, thr=0.05, easy=True, shape=True, e
         if adapt:  # the improver learns from the outcomes of its own experiments which variation operators pay off
             pr = np.array([stats[m][0] / stats[m][1] for m in MUT]); pr = 0.9 * pr / pr.sum() + 0.1 / len(MUT)
             kind = MUT[int(rng.choice(len(MUT), p=pr))]
+        elif rates is not None:  # fixed, externally chosen operator probabilities (outer-loop meta-search)
+            kind = MUT[int(rng.choice(len(MUT), p=rates))]
         else:
             kind = MUT[int(rng.integers(len(MUT)))]
         other = items[ids[int(rng.integers(len(ids)))]][0]

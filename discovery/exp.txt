@@ -1,0 +1,23 @@
+nohup: ignoring input
+12 runs on 2 processes
+   1/12 L1 seed 9100: found 1000 regret +0.000 788s
+   2/12 L0 seed 9100: found 1000 regret -1158.879 794s
+   3/12 L1 seed 9101: found 1000 regret -1239.669 820s
+   4/12 L0 seed 9101: found 1000 regret -1226.161 911s
+   5/12 L0 seed 9102: found 1000 regret -2470.581 836s
+   6/12 L1 seed 9102: found 1000 regret +0.005 847s
+   7/12 L1 seed 9103: found 1000 regret -2328.278 1060s
+   8/12 L0 seed 9103: found 1000 regret -1089.732 1161s
+   9/12 L0 seed 9104: found 1000 regret -1409.534 900s
+   10/12 L1 seed 9104: found 1000 regret +0.000 942s
+   11/12 L1 seed 9105: found 1000 regret +0.005 845s
+   12/12 L0 seed 9105: found 1000 regret -1012.246 898s
+12 runs; held-out problems from environments the search never saw
+
+L0: runs 6 | reached regret <= 0.05: 6/6 | regret median -1192.520, best -2470.581, worst -1012.246 | OLS held-out error 0.146
+   best program (regret -2470.581): v1 = COLNORM(M); v2 = SCALEV(v1, c0)   consts=['0.014', '5.4e-07', '9']
+L1: runs 6 | reached regret <= 0.05: 6/6 | regret median +0.000, best -2328.278, worst +0.005 | OLS held-out error 0.146
+   best program (regret -2328.278): v1 = DIAG(M); s3 = DOT(v1, v1); v2 = SCALEV(v1, s3); v3 = DIVV(v1, v2); v4 = ADDV(v1, v3); v5 = DIVV(v4, v1)   consts=['1.9e-06', '6.8e-07', '1e-08']
+
+To test the best program inside Agent A's real learner with the independent evaluator:
+   cd ~/Scratch-rsi/ind_eval && nohup nice -n 10 python3 ind_eval.py --mode discovered --program "v1 = COLNORM(M); v2 = SCALEV(v1, c0)   consts=['0.014', '5.4e-07', '9']" --out ind_out --procs 4 --envs 30 --seeds 2 > exp_discovered.txt 2>&1 &

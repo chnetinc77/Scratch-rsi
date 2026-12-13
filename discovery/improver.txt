@@ -1,0 +1,11 @@
+nohup: ignoring input
+0 runs to do on 2 processes
+16 paired seeds, budget 120000 evaluations per run; cost = evaluations to reach regret <= 0.05 (not reached = 240000)
+
+FIXED : reached 6/16 | median cost 240000 | median evaluations among those reached 26000 | median final regret +0.639
+ADAPT : reached 0/16 | median cost 240000 | median evaluations among those reached n/a | median final regret +0.868
+
+paired difference in cost (FIXED - ADAPT): mean -80500 evaluations; ADAPT cheaper in 0/16 seeds, dearer in 6; sign-flip permutation p = 0.031 (two-sided)
+operator success rates learned by ADAPT (mean over seeds): {'op': 0.006, 'arg': 0.004, 'const': 0.012, 'insert': 0.007, 'delete': 0.131, 'crossover': 0.071}
+
+Reading: a p-value above 0.05 means no detectable benefit of learning the operator rates at this sample size.

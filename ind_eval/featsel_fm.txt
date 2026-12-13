@@ -1,0 +1,37 @@
+nohup: ignoring input
+feature library (selected per environment by the learner's own held-out validation, no world labels):
+   [drop-derived, expects 3 raw inputs] f1 = LOG(x0); f2 = DIV(x0, x2)   view=log consts=['0.601', '0.0139', '520']  (features = last 4 of f)
+   [pendulum-derived, expects 2 raw inputs] f1 = LOG(x0); f2 = EXP(x1)   view=log consts=['0.00623', '0.0573', '1e-06']  (features = last 4 of f)
+80 runs to do (240 already done) on 3 processes; independent environments: 40
+   20/80 runs, 69s
+   40/80 runs, 137s
+   60/80 runs, 198s
+   80/80 runs, 265s
+320 runs | decision rule: mean independent gain >= 0.01, bootstrap CI lower bound > 0, Holm-adjusted p < 0.05, no family mean below -0.03, engines agree
+
+candidate        envs   gain (independent)               95% CI       p  Holm p engine gain  verdict
+lsq_engine         40              +0.3502   [+0.2688, +0.4345]   0.000   0.000     +0.3491  REFERENCE: hand-written analytic fit (known large gain) detected
+lsq_featsel        40              +0.4041   [+0.3231, +0.4832]   0.000   0.000     +0.4040  ACCEPT (evidence only; promotion needs a human)
+lsq_featsel_fm     40              +0.4579   [+0.3716, +0.5387]   0.000   0.000     +0.4040  ACCEPT (evidence only; promotion needs a human)
+
+2 of 2 tested candidates meet the pre-registered rule (controls and the hand-written reference are excluded from the count and from the Holm family).
+
+routing by the learner's own validation (library index chosen; -1 = no features):
+   drop      {-1: 6, 0: 10}
+   fall      {-1: 16}
+   gravity   {-1: 16}
+   orbit     {-1: 16}
+   pendulum  {1: 16}
+
+final model chosen by the learner's own held-out validation (program = feature regression replaced the evolved genome):
+   drop      program model in 10/16 runs
+   fall      program model in 0/16 runs
+   gravity   program model in 0/16 runs
+   orbit     program model in 0/16 runs
+   pendulum  program model in 14/16 runs
+per-world mean gain, lsq_engine: drop +0.236, fall +0.128, gravity +0.739, orbit +0.394, pendulum +0.254
+per-world mean gain, lsq_featsel: drop +0.285, fall +0.128, gravity +0.739, orbit +0.394, pendulum +0.475
+per-world mean gain, lsq_featsel_fm: drop +0.387, fall +0.128, gravity +0.739, orbit +0.394, pendulum +0.641
+lsq_featsel minus lsq_engine (paired over 40 environments): +0.0539  95% CI [+0.0210, +0.0943]  -> discovered better
+lsq_featsel_fm minus lsq_engine (paired over 40 environments): +0.1078  95% CI [+0.0554, +0.1649]  -> discovered better
+lsq_featsel_fm minus lsq_featsel (paired over 40 environments): +0.0538  95% CI [+0.0291, +0.0805]  -> discovered better

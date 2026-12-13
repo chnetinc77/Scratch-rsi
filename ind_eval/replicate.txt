@@ -1,0 +1,117 @@
+nohup: ignoring input
+regenerated 24 top overnight candidates by seed (0 skipped: hash mismatch)
+1598 runs to do (22 already done) on 3 processes; independent environments: 30
+   20/1598 runs, 48s
+   40/1598 runs, 94s
+   60/1598 runs, 144s
+   80/1598 runs, 191s
+   100/1598 runs, 234s
+   120/1598 runs, 275s
+   140/1598 runs, 317s
+   160/1598 runs, 358s
+   180/1598 runs, 402s
+   200/1598 runs, 449s
+   220/1598 runs, 493s
+   240/1598 runs, 533s
+   260/1598 runs, 576s
+   280/1598 runs, 619s
+   300/1598 runs, 666s
+   320/1598 runs, 723s
+   340/1598 runs, 781s
+   360/1598 runs, 833s
+   380/1598 runs, 892s
+   400/1598 runs, 945s
+   420/1598 runs, 998s
+   440/1598 runs, 1044s
+   460/1598 runs, 1088s
+   480/1598 runs, 1135s
+   500/1598 runs, 1183s
+   520/1598 runs, 1225s
+   540/1598 runs, 1263s
+   560/1598 runs, 1300s
+   580/1598 runs, 1349s
+   600/1598 runs, 1390s
+   620/1598 runs, 1432s
+   640/1598 runs, 1470s
+   660/1598 runs, 1516s
+   680/1598 runs, 1555s
+   700/1598 runs, 1591s
+   720/1598 runs, 1634s
+   740/1598 runs, 1675s
+   760/1598 runs, 1717s
+   780/1598 runs, 1755s
+   800/1598 runs, 1795s
+   820/1598 runs, 1833s
+   840/1598 runs, 1872s
+   860/1598 runs, 1912s
+   880/1598 runs, 1954s
+   900/1598 runs, 1996s
+   920/1598 runs, 2039s
+   940/1598 runs, 2077s
+   960/1598 runs, 2119s
+   980/1598 runs, 2159s
+   1000/1598 runs, 2201s
+   1020/1598 runs, 2246s
+   1040/1598 runs, 2289s
+   1060/1598 runs, 2334s
+   1080/1598 runs, 2385s
+   1100/1598 runs, 2428s
+   1120/1598 runs, 2467s
+   1140/1598 runs, 2512s
+   1160/1598 runs, 2563s
+   1180/1598 runs, 2606s
+   1200/1598 runs, 2652s
+   1220/1598 runs, 2704s
+   1240/1598 runs, 2747s
+   1260/1598 runs, 2782s
+   1280/1598 runs, 2818s
+   1300/1598 runs, 2855s
+   1320/1598 runs, 2896s
+   1340/1598 runs, 2936s
+   1360/1598 runs, 2977s
+   1380/1598 runs, 3018s
+   1400/1598 runs, 3062s
+   1420/1598 runs, 3108s
+   1440/1598 runs, 3154s
+   1460/1598 runs, 3200s
+   1480/1598 runs, 3239s
+   1500/1598 runs, 3276s
+   1520/1598 runs, 3318s
+   1540/1598 runs, 3356s
+   1560/1598 runs, 3395s
+   1580/1598 runs, 3434s
+1898 runs | decision rule: mean independent gain >= 0.01, bootstrap CI lower bound > 0, Holm-adjusted p < 0.05, no family mean below -0.03, engines agree
+
+candidate        envs   gain (independent)               95% CI       p  Holm p engine gain  verdict
+cand_1164          30              -0.0353   [-0.0972, +0.0225]   0.869   1.000     -0.0344  REJECT: gain < 0.01, CI includes 0, Holm p >= 0.05, family regression
+cand_1456          30              +0.0184   [-0.0219, +0.0571]   0.196   1.000     +0.0190  REJECT: CI includes 0, Holm p >= 0.05, family regression
+cand_1913          30              +0.0217   [-0.0474, +0.0899]   0.281   1.000     +0.0226  REJECT: CI includes 0, Holm p >= 0.05, family regression
+cand_2067          30              -0.0218   [-0.0868, +0.0416]   0.742   1.000     -0.0213  REJECT: gain < 0.01, CI includes 0, Holm p >= 0.05, family regression
+cand_2140          30              -0.0101   [-0.0615, +0.0363]   0.641   1.000     -0.0099  REJECT: gain < 0.01, CI includes 0, Holm p >= 0.05, family regression
+cand_2464          30              +0.0439   [-0.0210, +0.1110]   0.101   1.000     +0.0439  REJECT: CI includes 0, Holm p >= 0.05
+cand_2501          30              -0.0177   [-0.0690, +0.0320]   0.746   1.000     -0.0175  REJECT: gain < 0.01, CI includes 0, Holm p >= 0.05, family regression
+cand_2589          30              -0.0070   [-0.0724, +0.0584]   0.581   1.000     -0.0071  REJECT: gain < 0.01, CI includes 0, Holm p >= 0.05, family regression
+cand_2753          30              -0.0093   [-0.0753, +0.0546]   0.610   1.000     -0.0085  REJECT: gain < 0.01, CI includes 0, Holm p >= 0.05, family regression
+cand_2828          30              -0.0338   [-0.0928, +0.0246]   0.864   1.000     -0.0343  REJECT: gain < 0.01, CI includes 0, Holm p >= 0.05, family regression
+cand_3198          30              +0.0498   [-0.0098, +0.1118]   0.058   1.000     +0.0515  REJECT: CI includes 0, Holm p >= 0.05
+cand_3358          30              -0.0290   [-0.0710, +0.0095]   0.913   1.000     -0.0286  REJECT: gain < 0.01, CI includes 0, Holm p >= 0.05, family regression
+cand_3392          30              +0.0206   [-0.0388, +0.0803]   0.249   1.000     +0.0209  REJECT: CI includes 0, Holm p >= 0.05, family regression
+cand_3705          30              -0.0011   [-0.0398, +0.0348]   0.521   1.000     -0.0014  REJECT: gain < 0.01, CI includes 0, Holm p >= 0.05, family regression
+cand_3905          30              +0.0022   [-0.0676, +0.0710]   0.474   1.000     +0.0024  REJECT: gain < 0.01, CI includes 0, Holm p >= 0.05, family regression
+cand_4313          30              -0.0039   [-0.0600, +0.0511]   0.554   1.000     -0.0041  REJECT: gain < 0.01, CI includes 0, Holm p >= 0.05, family regression
+cand_4917          30              +0.0108   [-0.0490, +0.0687]   0.360   1.000     +0.0111  REJECT: CI includes 0, Holm p >= 0.05, family regression
+cand_4923          30              +0.0203   [-0.0391, +0.0824]   0.266   1.000     +0.0206  REJECT: CI includes 0, Holm p >= 0.05
+cand_5000          30              +0.0334   [-0.0323, +0.0989]   0.166   1.000     +0.0330  REJECT: CI includes 0, Holm p >= 0.05
+cand_5072          30              +0.0156   [-0.0369, +0.0701]   0.289   1.000     +0.0159  REJECT: CI includes 0, Holm p >= 0.05, family regression
+cand_5331          30              +0.0187   [-0.0375, +0.0761]   0.262   1.000     +0.0185  REJECT: CI includes 0, Holm p >= 0.05, family regression
+cand_5343          30              -0.0177   [-0.0690, +0.0320]   0.746   1.000     -0.0175  REJECT: gain < 0.01, CI includes 0, Holm p >= 0.05, family regression
+cand_5390          30              -0.0121   [-0.0585, +0.0368]   0.682   1.000     -0.0119  REJECT: gain < 0.01, CI includes 0, Holm p >= 0.05, family regression
+cand_5666          30              -0.0125   [-0.0655, +0.0404]   0.673   1.000     -0.0115  REJECT: gain < 0.01, CI includes 0, Holm p >= 0.05, family regression
+lsq_discovered     30              +0.3605   [+0.2664, +0.4628]   0.000   0.000     +0.3620  ACCEPT (evidence only; promotion needs a human)
+lsq_engine         30              +0.2996   [+0.2017, +0.4085]   0.000   0.000     +0.3020  ACCEPT (evidence only; promotion needs a human)
+null_rerun         30              +0.0167   [-0.0450, +0.0829]   0.312   0.312     +0.0186  control ok: no false positive
+tourn_1            30              -0.0033   [-0.0654, +0.0705]   0.537   0.537     -0.0020  CONTROL NOT DETECTED - protocol lacks power (gain < 0.01, CI includes 0, Holm p >= 0.05, family regression)
+
+2 of 26 tested overnight candidates meet the pre-registered rule (controls excluded from the count and from the Holm family).
+negative control (baseline re-run, different learner seeds): gain +0.0167 - this is the noise floor of the protocol
+positive control (tourn = 1.0, known +0.04-0.06 at 150 generations in earlier work): gain -0.0033

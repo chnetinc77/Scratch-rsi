@@ -1,0 +1,25 @@
+nohup: ignoring input
+discovered program under test: v1 = CORR(M, t); m1 = GRAM(M); m2 = ADDI(m1, c0); v2 = SOLVE(m2, v1)   consts=['1e-08', '1e+03', '3.5e+02']
+120 runs to do (305 already done) on 4 processes; independent environments: 30
+   20/120 runs, 61s
+   40/120 runs, 122s
+   60/120 runs, 178s
+   80/120 runs, 240s
+   100/120 runs, 301s
+   120/120 runs, 369s
+719 runs | decision rule: mean independent gain >= 0.01, bootstrap CI lower bound > 0, Holm-adjusted p < 0.05, no family mean below -0.03, engines agree
+
+candidate        envs   gain (independent)               95% CI       p  Holm p engine gain  verdict
+cand_1913          30              +0.0217   [-0.0474, +0.0899]   0.281   1.000     +0.0226  REJECT: CI includes 0, Holm p >= 0.05, family regression
+cand_2067          30              -0.0218   [-0.0868, +0.0416]   0.742   1.000     -0.0213  REJECT: gain < 0.01, CI includes 0, Holm p >= 0.05, family regression
+cand_3358          11              -0.0471   [-0.1255, +0.0250]   0.855   1.000     -0.0471  REJECT: gain < 0.01, CI includes 0, Holm p >= 0.05, family regression
+cand_4313          30              -0.0039   [-0.0600, +0.0511]   0.554   1.000     -0.0041  REJECT: gain < 0.01, CI includes 0, Holm p >= 0.05, family regression
+cand_5000          30              +0.0334   [-0.0323, +0.0989]   0.166   0.832     +0.0330  REJECT: CI includes 0, Holm p >= 0.05
+lsq_discovered     30              +0.3605   [+0.2664, +0.4628]   0.000   0.000     +0.3620  ACCEPT (evidence only; promotion needs a human)
+lsq_engine         30              +0.2996   [+0.2017, +0.4085]   0.000   0.000     +0.3020  REFERENCE: hand-written analytic fit (known large gain) detected
+null_rerun         30              +0.0167   [-0.0450, +0.0829]   0.312   0.312     +0.0186  control ok: no false positive
+tourn_1            30              -0.0033   [-0.0654, +0.0705]   0.537   0.537     -0.0020  CONTROL NOT DETECTED - protocol lacks power (gain < 0.01, CI includes 0, Holm p >= 0.05, family regression)
+
+1 of 6 tested overnight candidates meet the pre-registered rule (controls excluded from the count and from the Holm family).
+negative control (baseline re-run, different learner seeds): gain +0.0167 - this is the noise floor of the protocol
+positive control (tourn = 1.0, known +0.04-0.06 at 150 generations in earlier work): gain -0.0033

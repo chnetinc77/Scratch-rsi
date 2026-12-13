@@ -1,0 +1,27 @@
+nohup: ignoring input
+feature programs under test (best fresh-environment error per world):
+   pendulum: error 0.0079 vs raw 0.0857 | f1 = LOG(x0); f2 = EXP(x1)   view=log consts=['0.00623', '0.0573', '1e-06']  (features = last 4 of f)
+   drop: error 0.0109 vs raw 0.0651 | f1 = LOG(x0); f2 = DIV(x0, x2)   view=log consts=['0.601', '0.0139', '520']  (features = last 4 of f)
+240 runs to do (0 already done) on 3 processes; independent environments: 40
+   20/240 runs, 56s
+   40/240 runs, 107s
+   60/240 runs, 161s
+   80/240 runs, 214s
+   100/240 runs, 281s
+   120/240 runs, 354s
+   140/240 runs, 429s
+   160/240 runs, 504s
+   180/240 runs, 590s
+   200/240 runs, 688s
+   220/240 runs, 774s
+   240/240 runs, 857s
+240 runs | decision rule: mean independent gain >= 0.01, bootstrap CI lower bound > 0, Holm-adjusted p < 0.05, no family mean below -0.03, engines agree
+
+candidate        envs   gain (independent)               95% CI       p  Holm p engine gain  verdict
+lsq_engine         40              +0.1754   [+0.1279, +0.2238]   0.000   0.000     +0.1764  REFERENCE: hand-written analytic fit (known large gain) detected
+lsq_feat           40              +0.2958   [+0.2415, +0.3480]   0.000   0.000     +0.2947  ACCEPT (evidence only; promotion needs a human)
+
+1 of 1 tested candidates meet the pre-registered rule (controls and the hand-written reference are excluded from the count and from the Holm family).
+per-world mean gain, lsq_engine: drop +0.181, pendulum +0.170
+per-world mean gain, lsq_feat: drop +0.217, pendulum +0.374
+lsq_feat minus lsq_engine (paired over 40 environments): +0.1204  95% CI [+0.0668, +0.1746]  -> discovered better

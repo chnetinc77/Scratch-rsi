@@ -1,0 +1,20 @@
+nohup: ignoring input
+180 runs to do (0 already done) on 3 processes; independent environments: 30
+   20/180 runs, 41s
+   40/180 runs, 87s
+   60/180 runs, 134s
+   80/180 runs, 184s
+   100/180 runs, 228s
+   120/180 runs, 271s
+   140/180 runs, 312s
+   160/180 runs, 354s
+   180/180 runs, 397s
+334 runs | decision rule: mean independent gain >= 0.01, bootstrap CI lower bound > 0, Holm-adjusted p < 0.05, no family mean below -0.03, engines agree
+
+candidate        envs   gain (independent)               95% CI       p  Holm p engine gain  verdict
+null_rerun         30              +0.0167   [-0.0450, +0.0829]   0.312   0.312     +0.0186  control ok: no false positive
+tourn_1            30              -0.0033   [-0.0654, +0.0705]   0.537   0.537     -0.0020  CONTROL NOT DETECTED - protocol lacks power (gain < 0.01, CI includes 0, Holm p >= 0.05, family regression)
+
+0 of 0 tested overnight candidates meet the pre-registered rule (controls excluded from the count and from the Holm family).
+negative control (baseline re-run, different learner seeds): gain +0.0167 - this is the noise floor of the protocol
+positive control (tourn = 1.0, known +0.04-0.06 at 150 generations in earlier work): gain -0.0033

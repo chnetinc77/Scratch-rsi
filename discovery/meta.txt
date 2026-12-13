@@ -1,0 +1,20 @@
+nohup: ignoring input
+phase 1: 0 runs on 2 processes
+best on training seeds: candidate 8 [0.5652, 0.117, 0.104, 0.105, 0.0873, 0.0216] (uniform = candidate 0)
+phase 2: 0 runs on FRESH seeds
+operator order: ['op', 'arg', 'const', 'insert', 'delete', 'crossover']
+
+PHASE 1 - candidates judged on TRAINING seeds (lower mean cost = better)
+  cand  8 rates [0.5652, 0.117, 0.104, 0.105, 0.0873, 0.0216]  reached 7/8  mean cost    23875  mean final regret +0.114
+  cand 10 rates [0.118, 0.0632, 0.1326, 0.4087, 0.2211, 0.0564]  reached 6/8  mean cost    28375  mean final regret +0.167
+  cand  0 rates [0.1667, 0.1667, 0.1667, 0.1667, 0.1667, 0.1667]  reached 5/8  mean cost    34750  mean final regret +0.276
+  cand  5 rates [0.3081, 0.1992, 0.1391, 0.1316, 0.1442, 0.0778]  reached 5/8  mean cost    40875  mean final regret +0.296
+  cand  3 rates [0.1692, 0.0341, 0.254, 0.0969, 0.3104, 0.1355]  reached 4/8  mean cost    47875  mean final regret +0.332
+  cand  4 rates [0.0477, 0.0346, 0.0991, 0.3775, 0.2873, 0.1539]  reached 3/8  mean cost    52125  mean final regret +0.449
+  cand  7 rates [0.2954, 0.1101, 0.0314, 0.0757, 0.3279, 0.1595]  reached 3/8  mean cost    53750  mean final regret +0.471
+  cand  2 rates [0.1765, 0.0414, 0.2227, 0.188, 0.0343, 0.3371]  reached 2/8  mean cost    60500  mean final regret +0.519
+
+PHASE 2 - FRESH seeds, paired: uniform vs tuned (cand 8, rates [0.5652, 0.117, 0.104, 0.105, 0.0873, 0.0216])
+  uniform reached 4/16, tuned reached 9/16
+  mean cost difference (uniform - tuned): +19188 evaluations; tuned cheaper in 9, dearer in 1; sign-flip p = 0.045 (two-sided)
+  verdict: tuned rates beat uniform on fresh seeds (improver-level gain from meta-search against the true objective)

@@ -1,9 +1,9 @@
 nohup: ignoring input
-10 finished runs
+16 finished runs
 
-L0: runs 6 | reached regret <= 0.05 (as good as OLS on fresh problems): 0/6 | final regret: median +0.662, best +0.571, worst +0.935 | on the HARD family: median +0.966, best +0.906 | mean evals per run 289666
-   best program (regret +0.571): m1 = ADDI(M, c0); s3 = MEAN(t); v1 = COLNORM(m1); v2 = SCALEV(v1, s3); v3 = SCALEV(v2, c2)   consts=['1e+03', '6.6e-08', '0.00018']
-L1: runs 4 | reached regret <= 0.05 (as good as OLS on fresh problems): 3/4 (median evaluations 62000) | final regret: median +0.000, best +0.000, worst +0.654 | on the HARD family: median +0.031, best -0.000 | mean evals per run 270000
+L0: runs 10 | reached regret <= 0.05 (as good as OLS on fresh problems): 0/10 | final regret: median +0.638, best +0.569, worst +0.935 | on the HARD family: median +0.966, best +0.906 | mean evals per run 275600
+   best program (regret +0.569): m1 = ADDI(M, c1); v1 = DIAG(m1); v2 = SCALEV(t, c2); s3 = MEAN(v2); v3 = SCALEV(v1, s3)   consts=['1.9e-07', '1e+03', '0.00017']
+L1: runs 6 | reached regret <= 0.05 (as good as OLS on fresh problems): 5/6 (median evaluations 62000) | final regret: median +0.000, best +0.000, worst +0.654 | on the HARD family: median +0.030, best -0.000 | mean evals per run 286333
    best program (regret +0.000): v1 = CORR(M, t); m1 = GRAM(M); m2 = ADDI(m1, c0); v2 = SOLVE(m2, v1)   consts=['1e-08', '1e+03', '3.5e+02']
 
 Honest reading: 'reached' means the search composed a working weight-fitting procedure from generic blocks on its own.

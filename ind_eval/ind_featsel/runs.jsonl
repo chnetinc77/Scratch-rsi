@@ -1,0 +1,320 @@
+{"name": "baseline", "env": "independent-96000-0", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.6609312700731064, "T_ind": 0.6588791541148824, "chosen": null}
+{"name": "baseline", "env": "independent-96000-0", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9737396250926266, "T_ind": 0.9739896044601514, "chosen": null}
+{"name": "baseline", "env": "independent-96000-1", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.8015330036371556, "T_ind": 0.8106212964369588, "chosen": null}
+{"name": "baseline", "env": "independent-96000-1", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.32478422013911523, "T_ind": 0.31962877580063237, "chosen": null}
+{"name": "baseline", "env": "independent-96000-2", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.0931515548142109, "T_ind": 0.09651306510298283, "chosen": null}
+{"name": "baseline", "env": "independent-96000-2", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.2094159711358706, "T_ind": 0.20752535332282818, "chosen": null}
+{"name": "baseline", "env": "independent-96000-3", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.26546865163551053, "T_ind": 0.2628583587416015, "chosen": null}
+{"name": "baseline", "env": "independent-96000-3", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.27234187481935784, "T_ind": 0.2724690741861021, "chosen": null}
+{"name": "baseline", "env": "independent-96000-4", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.18011195763709112, "T_ind": 0.1757175887005157, "chosen": null}
+{"name": "baseline", "env": "independent-96000-5", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.9808317005022311, "T_ind": 0.9807280739164179, "chosen": null}
+{"name": "baseline", "env": "independent-96000-4", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.3240378504371811, "T_ind": 0.317105234705739, "chosen": null}
+{"name": "baseline", "env": "independent-96000-5", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9885222015335371, "T_ind": 0.9884246737614667, "chosen": null}
+{"name": "baseline", "env": "independent-96000-6", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.4322792443494436, "T_ind": 0.4189710686710338, "chosen": null}
+{"name": "baseline", "env": "independent-96000-6", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.44158683384994374, "T_ind": 0.43284632518883565, "chosen": null}
+{"name": "baseline", "env": "independent-96000-7", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.118300871926422, "T_ind": 0.11897438957009104, "chosen": null}
+{"name": "baseline", "env": "independent-96000-7", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.10288959486942408, "T_ind": 0.10267945395484576, "chosen": null}
+{"name": "baseline", "env": "independent-96000-8", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.3354784938599278, "T_ind": 0.3416707647217877, "chosen": null}
+{"name": "baseline", "env": "independent-96000-8", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.30224832852810696, "T_ind": 0.2938796821671464, "chosen": null}
+{"name": "baseline", "env": "independent-96000-9", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.9714561745435255, "T_ind": 0.9711332482671118, "chosen": null}
+{"name": "baseline", "env": "independent-96000-9", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.8859221355597169, "T_ind": 0.8832228190845435, "chosen": null}
+{"name": "baseline", "env": "independent-96000-10", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.36956123010561714, "T_ind": 0.3659486591950478, "chosen": null}
+{"name": "baseline", "env": "independent-96000-10", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9854354092864037, "T_ind": 0.985517852670582, "chosen": null}
+{"name": "baseline", "env": "independent-96000-11", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.3827354736937085, "T_ind": 0.36765684750942473, "chosen": null}
+{"name": "baseline", "env": "independent-96000-12", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.22236601592862523, "T_ind": 0.21617966513046108, "chosen": null}
+{"name": "baseline", "env": "independent-96000-11", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.453665844088041, "T_ind": 0.44775253904673723, "chosen": null}
+{"name": "baseline", "env": "independent-96000-12", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.1998900481249371, "T_ind": 0.194198473853552, "chosen": null}
+{"name": "baseline", "env": "independent-96000-13", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.3609717822424807, "T_ind": 0.3634473911860521, "chosen": null}
+{"name": "baseline", "env": "independent-96000-13", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.24745874380558391, "T_ind": 0.25773008144919224, "chosen": null}
+{"name": "baseline", "env": "independent-96000-14", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.298617616344993, "T_ind": 0.3047406576409837, "chosen": null}
+{"name": "baseline", "env": "independent-96000-14", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.8867688914713182, "T_ind": 0.8850828839972167, "chosen": null}
+{"name": "baseline", "env": "independent-96000-15", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.8308129269336522, "T_ind": 0.8347415501756261, "chosen": null}
+{"name": "baseline", "env": "independent-96000-15", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9605394669065179, "T_ind": 0.9606341292644315, "chosen": null}
+{"name": "baseline", "env": "independent-96000-16", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.22586894702598007, "T_ind": 0.22230158102759998, "chosen": null}
+{"name": "baseline", "env": "independent-96000-17", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.13264528375321932, "T_ind": 0.1305545096398159, "chosen": null}
+{"name": "baseline", "env": "independent-96000-16", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.21995833892850794, "T_ind": 0.2162124697660703, "chosen": null}
+{"name": "baseline", "env": "independent-96000-18", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.37301675589549765, "T_ind": 0.36332642029571527, "chosen": null}
+{"name": "baseline", "env": "independent-96000-17", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.36874295539141677, "T_ind": 0.36649566255197735, "chosen": null}
+{"name": "baseline", "env": "independent-96000-18", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.30180352081049466, "T_ind": 0.29606107417454985, "chosen": null}
+{"name": "baseline", "env": "independent-96000-19", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.7391280620404285, "T_ind": 0.7262682090167619, "chosen": null}
+{"name": "baseline", "env": "independent-96000-19", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.1657213580390273, "T_ind": 0.15382050424442492, "chosen": null}
+{"name": "baseline", "env": "independent-96000-20", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.9472635254148143, "T_ind": 0.9468863562495438, "chosen": null}
+{"name": "baseline", "env": "independent-96000-20", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9041004505508847, "T_ind": 0.9043991757155397, "chosen": null}
+{"name": "baseline", "env": "independent-96000-21", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.8595524804200877, "T_ind": 0.8640939757017566, "chosen": null}
+{"name": "baseline", "env": "independent-96000-21", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.8364838700836092, "T_ind": 0.8409028666808436, "chosen": null}
+{"name": "baseline", "env": "independent-96000-22", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.6729983164397854, "T_ind": 0.683888988128466, "chosen": null}
+{"name": "baseline", "env": "independent-96000-22", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.14893534366225442, "T_ind": 0.14655947640400488, "chosen": null}
+{"name": "baseline", "env": "independent-96000-23", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.24177759978907826, "T_ind": 0.23805916853869344, "chosen": null}
+{"name": "baseline", "env": "independent-96000-24", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.5616025478646192, "T_ind": 0.55537743930726, "chosen": null}
+{"name": "baseline", "env": "independent-96000-23", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.286791438855891, "T_ind": 0.27808777680412994, "chosen": null}
+{"name": "baseline", "env": "independent-96000-24", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.7382450911034147, "T_ind": 0.7468659843195792, "chosen": null}
+{"name": "baseline", "env": "independent-96000-25", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.9937672351433838, "T_ind": 0.9935254990669102, "chosen": null}
+{"name": "baseline", "env": "independent-96000-25", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9966863258532944, "T_ind": 0.9965814141437077, "chosen": null}
+{"name": "baseline", "env": "independent-96000-26", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.32755248384803476, "T_ind": 0.3285945654274829, "chosen": null}
+{"name": "baseline", "env": "independent-96000-27", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.1448343829305215, "T_ind": 0.15045125350100066, "chosen": null}
+{"name": "baseline", "env": "independent-96000-26", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.19093975201285088, "T_ind": 0.18959710930146637, "chosen": null}
+{"name": "baseline", "env": "independent-96000-27", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.5534204417618888, "T_ind": 0.5486216250598391, "chosen": null}
+{"name": "baseline", "env": "independent-96000-28", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.3742004320420212, "T_ind": 0.3798650865991188, "chosen": null}
+{"name": "baseline", "env": "independent-96000-28", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.36054100224833563, "T_ind": 0.3553328348155959, "chosen": null}
+{"name": "baseline", "env": "independent-96000-30", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.7778232803162549, "T_ind": 0.7755288782627048, "chosen": null}
+{"name": "baseline", "env": "independent-96000-29", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.2712774863318231, "T_ind": 0.2631399890679574, "chosen": null}
+{"name": "baseline", "env": "independent-96000-29", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.757571091300764, "T_ind": 0.7620490086407242, "chosen": null}
+{"name": "baseline", "env": "independent-96000-30", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9973987257629658, "T_ind": 0.9973877329271535, "chosen": null}
+{"name": "baseline", "env": "independent-96000-31", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.3653610817107979, "T_ind": 0.3546878213085355, "chosen": null}
+{"name": "baseline", "env": "independent-96000-32", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.23636956053351918, "T_ind": 0.24009496805894306, "chosen": null}
+{"name": "baseline", "env": "independent-96000-31", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.42912162415782784, "T_ind": 0.40617511132646844, "chosen": null}
+{"name": "baseline", "env": "independent-96000-32", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.14698650041280892, "T_ind": 0.14388836524355197, "chosen": null}
+{"name": "baseline", "env": "independent-96000-33", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.3105931443662237, "T_ind": 0.31057975759513684, "chosen": null}
+{"name": "baseline", "env": "independent-96000-33", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.3459177153097914, "T_ind": 0.3403686602796876, "chosen": null}
+{"name": "baseline", "env": "independent-96000-34", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.07342427169107234, "T_ind": 0.08673070603252406, "chosen": null}
+{"name": "baseline", "env": "independent-96000-34", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.3563132363178883, "T_ind": 0.37799152745410153, "chosen": null}
+{"name": "baseline", "env": "independent-96000-35", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.4154969588610584, "T_ind": 0.4205745812485024, "chosen": null}
+{"name": "baseline", "env": "independent-96000-35", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9974092429930154, "T_ind": 0.9974157851146538, "chosen": null}
+{"name": "baseline", "env": "independent-96000-36", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.15496292275925586, "T_ind": 0.15532899909039238, "chosen": null}
+{"name": "baseline", "env": "independent-96000-36", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.448941986996859, "T_ind": 0.45204371012228095, "chosen": null}
+{"name": "baseline", "env": "independent-96000-37", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.14856621097148212, "T_ind": 0.1464522952165807, "chosen": null}
+{"name": "baseline", "env": "independent-96000-37", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.4193929761254144, "T_ind": 0.42113830100926086, "chosen": null}
+{"name": "baseline", "env": "independent-96000-38", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.2745086487188082, "T_ind": 0.27802199774021735, "chosen": null}
+{"name": "baseline", "env": "independent-96000-38", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.31039418154100995, "T_ind": 0.3033871184715772, "chosen": null}
+{"name": "baseline", "env": "independent-96000-39", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.26918075326523994, "T_ind": 0.2644137571562974, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-0", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.9984930869243782, "T_ind": 0.9984882846492481, "chosen": null}
+{"name": "baseline", "env": "independent-96000-39", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.2970672445363656, "T_ind": 0.2837678275522601, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-0", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9811738514424375, "T_ind": 0.9811324014139835, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-1", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.8126529829075123, "T_ind": 0.8222188044870615, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-2", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.9870797969102306, "T_ind": 0.9873767785559451, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-1", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.31879311406614763, "T_ind": 0.31150396545978076, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-2", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.9809553311230008, "T_ind": 0.9799654494725343, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-3", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.8756591269808832, "T_ind": 0.8712717030715952, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-4", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.8992598095313425, "T_ind": 0.8957046742400062, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-3", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.2837142548215229, "T_ind": 0.28745251271538963, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-4", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.8930525617497344, "T_ind": 0.8903202055452983, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-5", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.9970336790334065, "T_ind": 0.9970201244217264, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-5", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9781990811151162, "T_ind": 0.978138550543585, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-6", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.6883641951028299, "T_ind": 0.6745585082775138, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-7", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.9709284710113727, "T_ind": 0.9715645046486122, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-6", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.6757533649896278, "T_ind": 0.6681402533619982, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-7", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.9826331351607094, "T_ind": 0.9824146208912755, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-8", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.44225633450255886, "T_ind": 0.45082337855132076, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-8", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.38674040909676644, "T_ind": 0.37708914917081565, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-10", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.991897650769901, "T_ind": 0.9919307786698491, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-9", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.9736703219967289, "T_ind": 0.9730751075271774, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-9", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.9907683662600066, "T_ind": 0.9910640439887382, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-10", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9963285314285747, "T_ind": 0.9963062209566286, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-11", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.5418548951340452, "T_ind": 0.5514175682751096, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-11", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.7901304761878665, "T_ind": 0.7734791241865819, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-12", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.9776145623047195, "T_ind": 0.9771832506951109, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-12", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.9850326359263966, "T_ind": 0.9845421434005787, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-13", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.8018436473869522, "T_ind": 0.8168163173470218, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-13", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.898305770803364, "T_ind": 0.9002957016969199, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-15", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.9946030012502529, "T_ind": 0.9946359295762858, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-14", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.9770250223204092, "T_ind": 0.9769093797330805, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-14", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.9741115563387213, "T_ind": 0.9735212853782703, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-15", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9928235450740492, "T_ind": 0.9928413379507972, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-16", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.6372068950388418, "T_ind": 0.6388632100573256, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-17", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.9942364049563245, "T_ind": 0.9941700104656299, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-16", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.6118794631579606, "T_ind": 0.6166721638264905, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-17", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.9896138785234769, "T_ind": 0.9894173264014664, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-18", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.3225798226694117, "T_ind": 0.31181752335641594, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-19", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.7255070789610814, "T_ind": 0.7172255421314919, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-18", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.8517994899667218, "T_ind": 0.8463488185470616, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-19", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.9081460657315742, "T_ind": 0.9006480554558811, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-20", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9745588449966287, "T_ind": 0.9745653497861221, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-20", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.9952220143174108, "T_ind": 0.9952352743951126, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-21", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.8374328089299866, "T_ind": 0.8320512944295902, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-21", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.8622607281045724, "T_ind": 0.8660519913356456, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-22", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.9928254511910389, "T_ind": 0.9927138186593629, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-22", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.98917582469804, "T_ind": 0.9890945638292038, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-23", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.5656422758622456, "T_ind": 0.5639327159580569, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-23", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.3587986343405558, "T_ind": 0.3577947387670696, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-24", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.8797361901045776, "T_ind": 0.8869877750864068, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-24", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.979266437037694, "T_ind": 0.9791828961364218, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-25", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.9874007241564194, "T_ind": 0.9873978857046299, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-25", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9806626872124705, "T_ind": 0.9807492418960363, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-26", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.8638407441164608, "T_ind": 0.8593198349606577, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-26", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.8218607658571623, "T_ind": 0.8312331116086779, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-27", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.9929658623195361, "T_ind": 0.9929784070679589, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-27", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.9666723740891559, "T_ind": 0.9660377076451261, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-28", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.8515786284313124, "T_ind": 0.8510524932432653, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-29", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.9112862141196253, "T_ind": 0.9084217476671931, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-28", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.40910202638129695, "T_ind": 0.43178814506295043, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-29", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.441241061952969, "T_ind": 0.45142130580083345, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-30", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9993287704658113, "T_ind": 0.9993259737496498, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-30", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.9881802247151845, "T_ind": 0.9882496893071107, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-32", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.9849298369469436, "T_ind": 0.9845076177674015, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-31", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.5809780912941459, "T_ind": 0.5675194329340641, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-31", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.5319725034311822, "T_ind": 0.5340076970326898, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-32", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.9931956216741604, "T_ind": 0.9929919417299375, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-33", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.4691330869613902, "T_ind": 0.47257500307022665, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-33", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.3371404084466524, "T_ind": 0.33243689984961217, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-34", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.9635334848311154, "T_ind": 0.9656741173714322, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-34", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.9673745930023966, "T_ind": 0.9666830044034467, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-35", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9843143670323893, "T_ind": 0.9843534573155029, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-35", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.9833168269389022, "T_ind": 0.9833256858517209, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-36", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.5003457840138, "T_ind": 0.5074812689245838, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-36", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.5405021037371329, "T_ind": 0.5457104302066182, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-37", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.9809871614531273, "T_ind": 0.9815399884074515, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-37", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.9748485337884897, "T_ind": 0.9747138941534694, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-38", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.8042257073476489, "T_ind": 0.8130878456732822, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-38", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.3235750995033655, "T_ind": 0.3171204182666603, "chosen": null}
+{"name": "lsq_engine", "env": "independent-96000-39", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.9032136720439351, "T_ind": 0.9016582400194989, "chosen": null}
+{"name": "lsq_featsel", "env": "independent-96000-0", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.9984930869243782, "T_ind": 0.9984882846492481, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-0", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9811738514424375, "T_ind": 0.9811324014139835, "chosen": -1}
+{"name": "lsq_engine", "env": "independent-96000-39", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.7132607186926423, "T_ind": 0.6847700715317283, "chosen": null}
+{"name": "lsq_featsel", "env": "independent-96000-1", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.8126529829075123, "T_ind": 0.8222188044870615, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-1", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.31879311406614763, "T_ind": 0.31150396545978076, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-2", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.9870797969102306, "T_ind": 0.9873767785559451, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-2", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.9809553311230008, "T_ind": 0.9799654494725343, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-3", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.8949825064753983, "T_ind": 0.8955765486421339, "chosen": 1}
+{"name": "lsq_featsel", "env": "independent-96000-4", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.8992598095313425, "T_ind": 0.8957046742400062, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-3", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.6038445760108188, "T_ind": 0.6071745615536843, "chosen": 1}
+{"name": "lsq_featsel", "env": "independent-96000-4", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.8930525617497344, "T_ind": 0.8903202055452983, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-5", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.9970336790334065, "T_ind": 0.9970201244217264, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-5", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9781990811151162, "T_ind": 0.978138550543585, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-6", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.6734342375206958, "T_ind": 0.676228031457766, "chosen": 0}
+{"name": "lsq_featsel", "env": "independent-96000-6", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.763518196346395, "T_ind": 0.7526339078830712, "chosen": 0}
+{"name": "lsq_featsel", "env": "independent-96000-7", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.9709284710113727, "T_ind": 0.9715645046486122, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-7", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.9826331351607094, "T_ind": 0.9824146208912755, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-8", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.95776336528994, "T_ind": 0.9577215071336419, "chosen": 1}
+{"name": "lsq_featsel", "env": "independent-96000-8", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.6831183108398585, "T_ind": 0.6699905201830875, "chosen": 1}
+{"name": "lsq_featsel", "env": "independent-96000-9", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.9736703219967289, "T_ind": 0.9730751075271774, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-10", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.991897650769901, "T_ind": 0.9919307786698491, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-9", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.9907683662600066, "T_ind": 0.9910640439887382, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-10", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9963285314285747, "T_ind": 0.9963062209566286, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-11", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.5602595629083126, "T_ind": 0.555115222601668, "chosen": 0}
+{"name": "lsq_featsel", "env": "independent-96000-12", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.9776145623047195, "T_ind": 0.9771832506951109, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-11", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.6310844347906786, "T_ind": 0.6282254066658619, "chosen": 0}
+{"name": "lsq_featsel", "env": "independent-96000-12", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.9850326359263966, "T_ind": 0.9845421434005787, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-13", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.9470998107886771, "T_ind": 0.9467792131819786, "chosen": 1}
+{"name": "lsq_featsel", "env": "independent-96000-13", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.595573329835089, "T_ind": 0.5993968344967944, "chosen": 1}
+{"name": "lsq_featsel", "env": "independent-96000-15", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.9946030012502529, "T_ind": 0.9946359295762858, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-14", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.9770250223204092, "T_ind": 0.9769093797330805, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-14", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.9741115563387213, "T_ind": 0.9735212853782703, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-15", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9928235450740492, "T_ind": 0.9928413379507972, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-17", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.9942364049563245, "T_ind": 0.9941700104656299, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-16", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.7593975329315586, "T_ind": 0.7636166908404947, "chosen": 0}
+{"name": "lsq_featsel", "env": "independent-96000-16", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.6480230307685682, "T_ind": 0.6365418391738523, "chosen": 0}
+{"name": "lsq_featsel", "env": "independent-96000-17", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.9896138785234769, "T_ind": 0.9894173264014664, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-18", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.7107538181684754, "T_ind": 0.7043863374570183, "chosen": 1}
+{"name": "lsq_featsel", "env": "independent-96000-19", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.7255070789610814, "T_ind": 0.7172255421314919, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-18", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.7401603534355955, "T_ind": 0.7320355589316643, "chosen": 1}
+{"name": "lsq_featsel", "env": "independent-96000-19", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.9081460657315742, "T_ind": 0.9006480554558811, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-20", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.9952220143174108, "T_ind": 0.9952352743951126, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-20", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9745588449966287, "T_ind": 0.9745653497861221, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-21", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.8622607281045724, "T_ind": 0.8660519913356456, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-21", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.8374328089299866, "T_ind": 0.8320512944295902, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-22", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.9928254511910389, "T_ind": 0.9927138186593629, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-22", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.98917582469804, "T_ind": 0.9890945638292038, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-24", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.8797361901045776, "T_ind": 0.8869877750864068, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-23", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.8473031654119932, "T_ind": 0.8484523594750716, "chosen": 1}
+{"name": "lsq_featsel", "env": "independent-96000-24", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.979266437037694, "T_ind": 0.9791828961364218, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-23", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.929662354698427, "T_ind": 0.929629234398327, "chosen": 1}
+{"name": "lsq_featsel", "env": "independent-96000-25", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.9874007241564194, "T_ind": 0.9873978857046299, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-25", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9806626872124705, "T_ind": 0.9807492418960363, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-26", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.8218607658571623, "T_ind": 0.8312331116086779, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-26", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.8638407441164608, "T_ind": 0.8593198349606577, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-27", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.9929658623195361, "T_ind": 0.9929784070679589, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-27", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.9666723740891559, "T_ind": 0.9660377076451261, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-28", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.9556713081590968, "T_ind": 0.9576896270155111, "chosen": 1}
+{"name": "lsq_featsel", "env": "independent-96000-29", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.9112862141196253, "T_ind": 0.9084217476671931, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-28", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.659364579902951, "T_ind": 0.6539306368057687, "chosen": 1}
+{"name": "lsq_featsel", "env": "independent-96000-29", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.441241061952969, "T_ind": 0.45142130580083345, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-30", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9993287704658113, "T_ind": 0.9993259737496498, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-30", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.9881802247151845, "T_ind": 0.9882496893071107, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-31", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.7253036042108058, "T_ind": 0.7157155163161498, "chosen": 0}
+{"name": "lsq_featsel", "env": "independent-96000-32", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.9849298369469436, "T_ind": 0.9845076177674015, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-31", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.7345326192179958, "T_ind": 0.7408595964241692, "chosen": 0}
+{"name": "lsq_featsel", "env": "independent-96000-32", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.9931956216741604, "T_ind": 0.9929919417299375, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-33", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.7622741869051338, "T_ind": 0.7622582632789665, "chosen": 1}
+{"name": "lsq_featsel", "env": "independent-96000-34", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.9635334848311154, "T_ind": 0.9656741173714322, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-33", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.7911557344280787, "T_ind": 0.7883099000440434, "chosen": 1}
+{"name": "lsq_featsel", "env": "independent-96000-34", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.9673745930023966, "T_ind": 0.9666830044034467, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-35", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9843143670323893, "T_ind": 0.9843534573155029, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-35", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.9833168269389022, "T_ind": 0.9833256858517209, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-37", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.9809871614531273, "T_ind": 0.9815399884074515, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-36", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.6446348072349851, "T_ind": 0.638596807204735, "chosen": 0}
+{"name": "lsq_featsel", "env": "independent-96000-36", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.7675444348967169, "T_ind": 0.7495134420097845, "chosen": 0}
+{"name": "lsq_featsel", "env": "independent-96000-37", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.9748485337884897, "T_ind": 0.9747138941534694, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-38", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.68095612533144, "T_ind": 0.6961470120209227, "chosen": 1}
+{"name": "lsq_featsel", "env": "independent-96000-39", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.9032136720439351, "T_ind": 0.9016582400194989, "chosen": -1}
+{"name": "lsq_featsel", "env": "independent-96000-38", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.7991159782892013, "T_ind": 0.7869507717834618, "chosen": 1}
+{"name": "lsq_featsel", "env": "independent-96000-39", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.7132607186926423, "T_ind": 0.6847700715317283, "chosen": -1}
+{"name": "lsq_featsel_fm", "env": "independent-96000-0", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.9984930869243782, "T_ind": 0.9984882846492481, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-0", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9811738514424375, "T_ind": 0.9811324014139835, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-1", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.8126529829075123, "T_ind": 0.8222188044870615, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-2", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.9870797969102306, "T_ind": 0.9873767785559451, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-2", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.9809553311230008, "T_ind": 0.9799654494725343, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-1", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.31879311406614763, "T_ind": 0.31150396545978076, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-4", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.8992598095313425, "T_ind": 0.8957046742400062, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-3", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.8949825064753983, "T_ind": 0.9499353287466463, "chosen": 1, "final": "program"}
+{"name": "lsq_featsel_fm", "env": "independent-96000-4", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.8930525617497344, "T_ind": 0.8903202055452983, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-3", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.6038445760108188, "T_ind": 0.9458051627293543, "chosen": 1, "final": "program"}
+{"name": "lsq_featsel_fm", "env": "independent-96000-5", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.9970336790334065, "T_ind": 0.9970201244217264, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-5", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9781990811151162, "T_ind": 0.978138550543585, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-7", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.9709284710113727, "T_ind": 0.9715645046486122, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-6", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.763518196346395, "T_ind": 0.8978940400635946, "chosen": 0, "final": "program"}
+{"name": "lsq_featsel_fm", "env": "independent-96000-6", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.6734342375206958, "T_ind": 0.8964948795512261, "chosen": 0, "final": "program"}
+{"name": "lsq_featsel_fm", "env": "independent-96000-7", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.9826331351607094, "T_ind": 0.9824146208912755, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-8", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.95776336528994, "T_ind": 0.9577215071336419, "chosen": 1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-8", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.6831183108398585, "T_ind": 0.9489320759528298, "chosen": 1, "final": "program"}
+{"name": "lsq_featsel_fm", "env": "independent-96000-9", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.9736703219967289, "T_ind": 0.9730751075271774, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-10", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.991897650769901, "T_ind": 0.9919307786698491, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-9", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.9907683662600066, "T_ind": 0.9910640439887382, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-10", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9963285314285747, "T_ind": 0.9963062209566286, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-11", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.5602595629083126, "T_ind": 0.8071039905534908, "chosen": 0, "final": "program"}
+{"name": "lsq_featsel_fm", "env": "independent-96000-12", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.9776145623047195, "T_ind": 0.9771832506951109, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-11", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.6310844347906786, "T_ind": 0.744936186662981, "chosen": 0, "final": "program"}
+{"name": "lsq_featsel_fm", "env": "independent-96000-12", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.9850326359263966, "T_ind": 0.9845421434005787, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-13", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.9470998107886771, "T_ind": 0.9467792131819786, "chosen": 1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-13", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.595573329835089, "T_ind": 0.9505965769546207, "chosen": 1, "final": "program"}
+{"name": "lsq_featsel_fm", "env": "independent-96000-15", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.9946030012502529, "T_ind": 0.9946359295762858, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-14", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.9770250223204092, "T_ind": 0.9769093797330805, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-14", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.9741115563387213, "T_ind": 0.9735212853782703, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-15", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9928235450740492, "T_ind": 0.9928413379507972, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-17", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.9942364049563245, "T_ind": 0.9941700104656299, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-16", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.6480230307685682, "T_ind": 0.8816182362738878, "chosen": 0, "final": "program"}
+{"name": "lsq_featsel_fm", "env": "independent-96000-16", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.7593975329315586, "T_ind": 0.8995244026771796, "chosen": 0, "final": "program"}
+{"name": "lsq_featsel_fm", "env": "independent-96000-17", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.9896138785234769, "T_ind": 0.9894173264014664, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-19", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.7255070789610814, "T_ind": 0.7172255421314919, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-18", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.7107538181684754, "T_ind": 0.9494218722582779, "chosen": 1, "final": "program"}
+{"name": "lsq_featsel_fm", "env": "independent-96000-18", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.7401603534355955, "T_ind": 0.9471377541280934, "chosen": 1, "final": "program"}
+{"name": "lsq_featsel_fm", "env": "independent-96000-19", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.9081460657315742, "T_ind": 0.9006480554558811, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-20", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.9952220143174108, "T_ind": 0.9952352743951126, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-20", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9745588449966287, "T_ind": 0.9745653497861221, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-21", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.8374328089299866, "T_ind": 0.8320512944295902, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-21", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.8622607281045724, "T_ind": 0.8660519913356456, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-22", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.9928254511910389, "T_ind": 0.9927138186593629, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-22", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.98917582469804, "T_ind": 0.9890945638292038, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-24", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.8797361901045776, "T_ind": 0.8869877750864068, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-23", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.8473031654119932, "T_ind": 0.9480713783408705, "chosen": 1, "final": "program"}
+{"name": "lsq_featsel_fm", "env": "independent-96000-24", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.979266437037694, "T_ind": 0.9791828961364218, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-23", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.929662354698427, "T_ind": 0.9505644023539127, "chosen": 1, "final": "program"}
+{"name": "lsq_featsel_fm", "env": "independent-96000-25", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.9874007241564194, "T_ind": 0.9873978857046299, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-25", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9806626872124705, "T_ind": 0.9807492418960363, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-26", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.8638407441164608, "T_ind": 0.8593198349606577, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-26", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.8218607658571623, "T_ind": 0.8312331116086779, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-27", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.9929658623195361, "T_ind": 0.9929784070679589, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-27", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.9666723740891559, "T_ind": 0.9660377076451261, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-28", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.9556713081590968, "T_ind": 0.9508139750023027, "chosen": 1, "final": "program"}
+{"name": "lsq_featsel_fm", "env": "independent-96000-29", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.9112862141196253, "T_ind": 0.9084217476671931, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-28", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.659364579902951, "T_ind": 0.9498967896135803, "chosen": 1, "final": "program"}
+{"name": "lsq_featsel_fm", "env": "independent-96000-29", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.441241061952969, "T_ind": 0.45142130580083345, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-30", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9993287704658113, "T_ind": 0.9993259737496498, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-30", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.9881802247151845, "T_ind": 0.9882496893071107, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-31", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.7253036042108058, "T_ind": 0.8144996042884641, "chosen": 0, "final": "program"}
+{"name": "lsq_featsel_fm", "env": "independent-96000-31", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.7345326192179958, "T_ind": 0.7919231752502216, "chosen": 0, "final": "program"}
+{"name": "lsq_featsel_fm", "env": "independent-96000-32", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.9849298369469436, "T_ind": 0.9845076177674015, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-32", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.9931956216741604, "T_ind": 0.9929919417299375, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-33", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.7622741869051338, "T_ind": 0.9503787478472027, "chosen": 1, "final": "program"}
+{"name": "lsq_featsel_fm", "env": "independent-96000-33", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.7911557344280787, "T_ind": 0.9513245584186104, "chosen": 1, "final": "program"}
+{"name": "lsq_featsel_fm", "env": "independent-96000-34", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.9635334848311154, "T_ind": 0.9656741173714322, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-34", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.9673745930023966, "T_ind": 0.9666830044034467, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-35", "family": "fall", "offset": 1, "gens": 150, "T_engine": 0.9843143670323893, "T_ind": 0.9843534573155029, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-35", "family": "fall", "offset": 0, "gens": 150, "T_engine": 0.9833168269389022, "T_ind": 0.9833256858517209, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-37", "family": "gravity", "offset": 0, "gens": 150, "T_engine": 0.9809871614531273, "T_ind": 0.9815399884074515, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-36", "family": "drop", "offset": 0, "gens": 150, "T_engine": 0.6446348072349851, "T_ind": 0.8779935106497775, "chosen": 0, "final": "program"}
+{"name": "lsq_featsel_fm", "env": "independent-96000-36", "family": "drop", "offset": 1, "gens": 150, "T_engine": 0.7675444348967169, "T_ind": 0.8896104330387286, "chosen": 0, "final": "program"}
+{"name": "lsq_featsel_fm", "env": "independent-96000-37", "family": "gravity", "offset": 1, "gens": 150, "T_engine": 0.9748485337884897, "T_ind": 0.9747138941534694, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-39", "family": "orbit", "offset": 0, "gens": 150, "T_engine": 0.9032136720439351, "T_ind": 0.9016582400194989, "chosen": -1, "final": null}
+{"name": "lsq_featsel_fm", "env": "independent-96000-38", "family": "pendulum", "offset": 0, "gens": 150, "T_engine": 0.68095612533144, "T_ind": 0.9489122563509179, "chosen": 1, "final": "program"}
+{"name": "lsq_featsel_fm", "env": "independent-96000-38", "family": "pendulum", "offset": 1, "gens": 150, "T_engine": 0.7991159782892013, "T_ind": 0.9518651867019697, "chosen": 1, "final": "program"}
+{"name": "lsq_featsel_fm", "env": "independent-96000-39", "family": "orbit", "offset": 1, "gens": 150, "T_engine": 0.7132607186926423, "T_ind": 0.6847700715317283, "chosen": -1, "final": null}

@@ -1,0 +1,18 @@
+nohup: ignoring input
+discovered program under test: v1 = CORR(M, t); m1 = GRAM(M); m2 = ADDI(m1, c0); v2 = SOLVE(m2, v1)   consts=['1e-08', '1e+03', '3.5e+02']
+0 runs to do (400 already done) on 3 processes; independent environments: 40
+400 runs | decision rule: mean independent gain >= 0.01, bootstrap CI lower bound > 0, Holm-adjusted p < 0.05, no family mean below -0.03, engines agree
+
+candidate        envs   gain (independent)               95% CI       p  Holm p engine gain  verdict
+lsq_discovered     40              +0.3097   [+0.2255, +0.4000]   0.000   0.000     +0.3092  ACCEPT (evidence only; promotion needs a human)
+lsq_engine         40              +0.2863   [+0.2047, +0.3771]   0.000   0.000     +0.2862  REFERENCE: hand-written analytic fit (known large gain) detected
+lsq_ridge3         40              -0.0304   [-0.0949, +0.0288]   0.827   0.827     -0.0302  ABLATION: engine fit with a different ridge value
+lsq_ridge9         40              +0.3204   [+0.2400, +0.4086]   0.000   0.000     +0.3200  ABLATION: engine fit with a different ridge value
+
+1 of 1 tested candidates meet the pre-registered rule (controls and the hand-written reference are excluded from the count and from the Holm family).
+per-world mean gain, lsq_discovered: drop +0.123, fall +0.071, gravity +0.695, orbit +0.474, pendulum +0.185
+per-world mean gain, lsq_engine: drop +0.141, fall +0.075, gravity +0.695, orbit +0.412, pendulum +0.109
+per-world mean gain, lsq_ridge9: drop +0.138, fall +0.075, gravity +0.696, orbit +0.452, pendulum +0.241
+discovered program minus lsq_engine (paired over 40 environments): +0.0233  95% CI [-0.0015, +0.0536]  -> no detectable difference
+discovered program minus lsq_ridge9 (paired over 40 environments): -0.0108  95% CI [-0.0510, +0.0208]  -> no detectable difference
+discovered program minus lsq_ridge3 (paired over 40 environments): +0.3400  95% CI [+0.2574, +0.4297]  -> discovered better
