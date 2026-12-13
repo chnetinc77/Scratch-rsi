@@ -110,6 +110,7 @@ def ind_T(gd, env, key, n=4000):
     rng = np.random.default_rng(seed)
     X = sample(env["family"], n, rng)
     y = truth(env["family"], X, env["params"])
+    if gd.get("model"): return score(_model_predict(gd["model"], X), y)
     if gd.get("feat"): X = np.column_stack([X, feat_apply(gd["feat"], X)])
     return score(ind_predict(gd, X), y)
 
@@ -218,6 +219,76 @@ def feat_apply(spec, X, k_out=4):
     return np.column_stack(created[-k_out:]) if created else np.zeros((n, 0))
 
 
+def _design(spec, X):
+    F = feat_apply(spec, X) if spec else np.zeros((len(X), 0))
+    return np.column_stack([np.ones(len(X)), X, F])
+
+
+def _fit(F, t, lam=1e-8):  # the discovered solver block: ridge normal equations on RMS-normalised columns
+    s_ = np.sqrt((F ** 2).mean(0)) + 1e-12
+    Fn = F / s_
+    try:
+        w = np.linalg.solve(Fn.T @ Fn + lam * np.eye(F.shape[1]), Fn.T @ t)
+    except np.linalg.LinAlgError:
+        return None
+    return w / s_
+
+
+def _val_error(spec, view, X, y):
+    cut = int(0.6 * len(X))
+    tv = (lambda v: v) if view == 0 else ((lambda v: v ** 2) if view == 1 else (lambda v: np.log(np.maximum(v, 1e-6))))
+    w = _fit(_design(spec, X[:cut]), tv(y[:cut]))
+    if w is None or not np.all(np.isfinite(w)): return 5.0
+    p = np.nan_to_num(_design(spec, X[cut:]) @ w, nan=0.0, posinf=1e12, neginf=-1e12)
+    p = p if view == 0 else (np.sqrt(np.maximum(p, 0.0)) if view == 1 else np.exp(np.clip(p, -30, 30)))
+    yv = y[cut:]
+    return float(min(np.mean(np.abs(p - yv) / (np.abs(yv) + 0.05 * np.mean(np.abs(yv)))), 5.0))
+
+
+def select_spec(engine, prog, env, offset, rows=400, margin=0.8):
+    """The learner's own decision: draw a small batch of ITS OWN observations (the agent-visible proxy channel), compare every library program and
+    'no features' by held-out error on those observations, adopt a program only if it beats 'no features' by the pre-declared margin. No world label is used."""
+    lib = prog["feature_library"]
+    w = engine.World(env["family"], width=1.0, params=env["params"])  # the engine's default width is 0.3 (a narrow slice that hides structure); use the learner's own full-range experiment
+    X, y = w.sample(np.random.default_rng(env["seed"] + 77777 + offset), rows, "proxy", (0.5, 1.0))
+    # 'no features' gets every view the learner itself has, including the log view with LOGGED inputs (which already solves power laws)
+    e_none = min(min(_val_error(None, v, X, y) for v in range(3)), _val_error(None, 2, np.log(np.abs(X) + 1e-3), y))
+    errs = []
+    for ent in lib:
+        try:
+            errs.append(_val_error(ent["prog"], ent["prog"]["view"], X, y) if X.shape[1] == ent["n_raw"] else 9.0)  # a program written for another input count cannot apply
+        except Exception:
+            errs.append(9.0)
+    j = int(np.argmin(errs)) if errs else -1
+    if j >= 0 and errs[j] < margin * e_none and e_none - errs[j] >= 0.01:  # relative AND absolute improvement required (pre-declared)
+        return lib[j]["prog"], j, dict(none=e_none, lib=errs)
+    return None, -1, dict(none=e_none, lib=errs)
+
+
+def _model_predict(m, X):
+    p = np.nan_to_num(_design(m["spec"], X) @ np.array(m["w"]), nan=0.0, posinf=1e12, neginf=-1e12)
+    v = m["view"]
+    return p if v == 0 else (np.sqrt(np.maximum(p, 0.0)) if v == 1 else np.exp(np.clip(p, -30, 30)))
+
+
+def final_select(engine, g, fspec, env, offset, rows=400):
+    """Final-model choice by the learner's OWN held-out validation: a fresh batch of its own full-range observations; the feature regression is fitted on the first 60%,
+    both models are scored on the last 40%; the regression becomes the final model only if its held-out error is strictly lower (then refitted on all rows)."""
+    w = engine.World(env["family"], width=1.0, params=env["params"])
+    X, y = w.sample(np.random.default_rng(env["seed"] + 99999 + offset), rows, "proxy", (0.5, 1.0))
+    cut, view = int(0.6 * rows), fspec["view"]
+    err_p = _val_error(fspec, view, X, y)
+    pg = engine.predict(g, np.column_stack([X[cut:], feat_apply(fspec, X[cut:])]))
+    yv = y[cut:]
+    err_g = float(min(np.mean(np.abs(pg - yv) / (np.abs(yv) + 0.05 * np.mean(np.abs(yv)))), 5.0))
+    if err_p < err_g:
+        tv = (lambda t: t) if view == 0 else ((lambda t: t ** 2) if view == 1 else (lambda t: np.log(np.maximum(t, 1e-6))))
+        wts = _fit(_design(fspec, X), tv(y))
+        if wts is not None and np.all(np.isfinite(wts)):
+            return dict(spec=fspec, view=view, w=[float(x) for x in wts], err_program=err_p, err_genome=err_g)
+    return None
+
+
 def feat_spec(prog, family):
     f = prog.get("features")
     if not f: return None
@@ -240,7 +311,11 @@ def run_capture(prog, env, offset, gens):
     P = prog["params"]
     alg = {k: P[k] for k in engine.DEFAULT_ALG}
     hooks = engine.Hooks({name: A.fn(prog["procs"][name], lo, hi) for name, (vars_, lo, hi) in A.PROCS.items()})
-    fspec = feat_spec(prog, env["family"])
+    chosen = None
+    if prog.get("feature_library"):
+        fspec, chosen, _rep = select_spec(engine, prog, env, offset)
+    else:
+        fspec = feat_spec(prog, env["family"])
     orig_sample, orig_evinit, orig_est, n_feat = engine.World.sample, engine.Evaluator.__init__, engine.estimate_constant, 0
     if fspec:
         n_feat = feat_apply(fspec, np.ones((3, len(RANGES[env["family"]])))).shape[1]
@@ -278,14 +353,18 @@ def run_capture(prog, env, offset, gens):
     t_log = float(log[-1]["T"])
     g = next(g for g, t in reversed(seen) if t == t_log)  # the genome that produced the engine's reported final T
     gd = genome_to_dict(g)
+    if fspec and prog.get("final_select"):
+        fm = final_select(engine, g, fspec, env, offset)  # engine patches are already restored here, so sampling is raw
+        if fm: gd["model"] = fm
     if fspec: gd["feat"] = fspec  # the independent evaluator must build the same input columns from the raw inputs
+    if chosen is not None: gd["chosen"] = chosen
     return t_log, gd
 
 
 def task(args):
     name, prog, env, offset, gens, key = args
     t_eng, gd = run_capture(prog, env, offset, gens)
-    return dict(name=name, env=env["id"], family=env["family"], offset=offset, gens=gens, T_engine=t_eng, T_ind=ind_T(gd, env, key))
+    return dict(name=name, env=env["id"], family=env["family"], offset=offset, gens=gens, T_engine=t_eng, T_ind=ind_T(gd, env, key), chosen=gd.get("chosen"), final=("program" if gd.get("model") else None))
 
 
 # ---------------- 3. statistics and the decision rule ----------------
@@ -362,12 +441,26 @@ def summary(out, gens=150, agree_ok=True):
         print(f"{r['name']:16s} {r['n']:4d} {r['mean']:+20.4f} {'[%+.4f, %+.4f]' % (r['lo'], r['hi']):>20s} {r['p']:7.3f} {a:7.3f} {r['eng']:+11.4f}  "
               + verdict)
     print(f"\n{n_acc} of {len(cand)} tested candidates meet the pre-registered rule (controls and the hand-written reference are excluded from the count and from the Holm family).")
+    sel = [r for r in rows if r["name"] == "lsq_featsel"]
+    if sel:  # routing audit: which library entry did the learner pick in each world?
+        print("\nrouting by the learner's own validation (library index chosen; -1 = no features):")
+        for f in sorted({r["family"] for r in sel}):
+            c = {}
+            for r in sel:
+                if r["family"] == f: c[r["chosen"]] = c.get(r["chosen"], 0) + 1
+            print(f"   {f:9s} {dict(sorted(c.items(), key=lambda kv: str(kv[0])))}")
+    fmr = [r for r in rows if r["name"] == "lsq_featsel_fm"]
+    if fmr:
+        print("\nfinal model chosen by the learner's own held-out validation (program = feature regression replaced the evolved genome):")
+        for f in sorted({r["family"] for r in fmr}):
+            sub = [r for r in fmr if r["family"] == f]
+            print(f"   {f:9s} program model in {sum(r.get('final') == 'program' for r in sub)}/{len(sub)} runs")
     for r in res:
         if abs(r["mean"]) >= 0.1:
             print(f"per-world mean gain, {r['name']}: " + ", ".join(f"{f} {v:+.3f}" for f, v in r["fam"].items()))
     present = {r["name"] for r in res}
-    for disc in sorted(n for n in present if n.startswith("lsq_discovered") or n == "lsq_feat"):
-      for other in ("lsq_engine", "lsq_ridge9", "lsq_ridge3") + tuple(n for n in sorted(present) if n.startswith("lsq_discovered") and n < disc):
+    for disc in sorted(n for n in present if n.startswith("lsq_discovered") or n in ("lsq_feat", "lsq_featsel", "lsq_featsel_fm")):
+      for other in tuple(o for o in ("lsq_engine", "lsq_ridge9", "lsq_ridge3", "lsq_featsel") if o != disc) + tuple(n for n in sorted(present) if n.startswith("lsq_discovered") and n < disc):
         if {disc, other} <= present:
             e1, d1 = gains(rows, cand=disc); e2, d2 = gains(rows, cand=other)
             common = sorted(set(e1) & set(e2))
@@ -415,7 +508,7 @@ def agree(adapter_dir, gens=25):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", required=True, choices=["agree", "controls", "replicate", "discovered", "features", "summary"])
+    ap.add_argument("--mode", required=True, choices=["agree", "controls", "replicate", "discovered", "features", "featsel", "summary"])
     ap.add_argument("--features-from", default=None, help="results.jsonl of discovery/feature_gp.py: best program per world")
     ap.add_argument("--families", default=None, help="restrict to these worlds, e.g. drop,pendulum")
     ap.add_argument("--program", default=None, help="discovered program text (see discovery_out/results.jsonl)")
@@ -459,6 +552,18 @@ def main():
         for nm, rv in (("lsq_ridge9", 1e-9), ("lsq_ridge3", 1e-3)):  # same engine fit, different regulariser
             ab = copy.deepcopy(base); ab["lsq"] = {"kind": "engine", "ridge": rv}; progs[nm] = (ab, 0)
         progs["lsq_discovered" + (f"_{a.tag}" if a.tag else "")] = (dis, 0)
+    if a.mode == "featsel":
+        best = {}
+        for l in open(a.features_from):
+            r = json.loads(l)
+            if r["world"] not in best or r["error"] < best[r["world"]]["error"]: best[r["world"]] = r
+        lib = [dict(world=w, n_raw=len(RANGES[w]), prog=r["prog"]) for w, r in sorted(best.items())]
+        print("feature library (selected per environment by the learner's own held-out validation, no world labels):")
+        for e_ in lib: print(f"   [{e_['world']}-derived, expects {e_['n_raw']} raw inputs] {best[e_['world']]['program']}")
+        eng = copy.deepcopy(base); eng["lsq"] = {"kind": "engine"}
+        fs = copy.deepcopy(eng); fs["feature_library"] = lib
+        fm_ = copy.deepcopy(fs); fm_["final_select"] = True
+        progs = {"baseline": (base, 0), "lsq_engine": (eng, 0), "lsq_featsel": (fs, 0), "lsq_featsel_fm": (fm_, 0)}
     if a.mode == "features":
         best = {}
         for l in open(a.features_from):
