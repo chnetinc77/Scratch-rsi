@@ -1,5 +1,12 @@
 # Scratch RSI (Agent A) — Technical Handover
 
+> **WHO MAINTAINS THIS (updated 13 Dec 2026).** The owner states that ChatGPT is no longer involved: **Claude is the only builder.** These two files (HANDOVER.md, CONTINUATION.md) are continuity notes so that a fresh Claude session
+> (sessions expire and do not remember earlier conversations) - or a human - can resume without redoing work. Where they mention ChatGPT, it is only as the author of earlier artefacts that remain in the repo as history: `agent_a_evo12/agent_a_evo12.py`,
+> `rsi_physics10.py`-`rsi_physics12.py`, `rsi_probe_arms3.py`-`rsi_probe_arms5.py` and the 4,847-candidate overnight pilot. Claude has read `rsi_physics12.py` and `agent_a_evo12.py` but NOT `rsi_physics10/11` or `rsi_probe_arms3-5`.
+> **How to resume in a new Claude chat:** upload HANDOVER.md and CONTINUATION.md (and, if code is needed, the newest files from the repo) and say: "Continue Scratch RSI from CONTINUATION.md; start with section 0 and the newest numbered section." Then paste the output of
+> `cd ~/Scratch-rsi && git log --oneline -10 && git status --short` so the new session can reconcile with the repo. The repo on GitHub (`chnetinc77/Scratch-rsi`) is the source of truth; commit after every finished experiment.
+
+
 Written 24 Nov 2026 by the AI assistant that built the code. Repo: `github.com/chnetinc77/Scratch-rsi`.
 Server: Contabo VPS (4 cores, 7.8 GiB RAM, no swap, 96 GB disk), working folder `~/Scratch-rsi`, Python venv `.venv`
 (numpy only; matplotlib for plots). The owner works from an iPhone over Termius/SFTP, so everything is designed to be

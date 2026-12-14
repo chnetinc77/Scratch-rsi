@@ -14,6 +14,9 @@ import argparse, json, multiprocessing as mp, os, sys, time
 import numpy as np
 import feature_gp as F
 
+if not hasattr(F, "KINDS"):  # the level-2 search must be the NEW version (accepts operator probabilities)
+    raise SystemExit("feature_gp.py in this folder is the OLD version (no KINDS / probs support). Upload the new feature_gp.py into this folder and run again.")
+
 THR = {"pendulum": 0.0090, "drop": 0.0120}
 _S = {}
 
