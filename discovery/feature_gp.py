@@ -140,13 +140,16 @@ def search(train_envs, seed, budget, pop=100):
     return min(items.values(), key=lambda x: x[1])[0]
 
 
-def make_envs(I, A, family, n, base, rows=400, seed=0):
+def make_envs(I, A, family, n, base, rows=400, seed=0, source="independent"):
     """regression data for one world from independent-implementation truth with the engine's 1% noise; environments differ in physics constants"""
     rng = np.random.default_rng(seed)
     out = []
     for e in [e for e in A.make_envs("train", base, 12 * n) if e["family"] == family][:n]:
-        X = I.sample(family, rows, rng)
-        y = I.truth(family, X, e["params"]) * (1 + 0.01 * rng.normal(size=rows))
+        if source == "engine":  # the agent's OWN observation channel: the engine's world, full-range experiment, its own 1% measurement noise
+            X, y = I._S["engine"].World(family, width=1.0, params=e["params"]).sample(rng, rows, "proxy", (0.5, 1.0))
+        else:
+            X = I.sample(family, rows, rng)
+            y = I.truth(family, X, e["params"]) * (1 + 0.01 * rng.normal(size=rows))
         cut = int(0.6 * rows)
         out.append((X[:cut], y[:cut], X[cut:], y[cut:]))
     return out
@@ -161,6 +164,7 @@ def main():
     ap.add_argument("--n-train", type=int, default=6)
     ap.add_argument("--n-test", type=int, default=12)
     ap.add_argument("--out", default="level2_out")
+    ap.add_argument("--source", default="independent", choices=["independent", "engine"], help="data for the search: my independent implementation, or the engine's own observations (what the learner sees)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     sys.path.insert(0, a.adapter_dir); sys.path.insert(0, os.path.join(a.adapter_dir, "..", "ind_eval"))
@@ -168,8 +172,8 @@ def main():
     I.init(a.adapter_dir)
     A = I._S["A"]
     for world in a.worlds.split(","):
-        tr = make_envs(I, A, world, a.n_train, 5000, seed=1)
-        te = make_envs(I, A, world, a.n_test, 8000, seed=2)  # fresh environments, never used in search
+        tr = make_envs(I, A, world, a.n_train, 5000, seed=1, source=a.source)
+        te = make_envs(I, A, world, a.n_test, 8000, seed=2, source=a.source)  # fresh environments, never used in search
         names = [f"x{i}" for i in range(tr[0][0].shape[1])]
         raw = min(error(dict(code=[], consts=[1, 1, 1], view=v), te, raw_only=True) for v in range(3))
         print(f"\n=== {world}: raw inputs only (best of lin/sq/log view), fresh-environment error {raw:.4f}  (score ~ {1 / (1 + 20 * raw):.3f})", flush=True)
@@ -177,7 +181,7 @@ def main():
             t = time.time()
             p = search(tr, 100 + s, a.budget)
             e = error(p, te)
-            row = dict(world=world, seed=s, raw_error=raw, error=e, program=show(p, names), prog=p, seconds=round(time.time() - t))
+            row = dict(world=world, seed=s, raw_error=raw, error=e, program=show(p, names), prog=p, source=a.source, seconds=round(time.time() - t))
             open(os.path.join(a.out, "results.jsonl"), "a").write(json.dumps(row) + "\n")
             print(f"seed {s}: fresh-environment error {e:.4f} (score ~ {1 / (1 + 20 * e):.3f}), {'BETTER' if e < 0.8 * raw else 'no better'} than raw inputs | {row['seconds']}s\n   {row['program']}", flush=True)
 

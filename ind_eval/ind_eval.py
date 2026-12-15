@@ -108,8 +108,11 @@ def ind_predict(gd, X):
 def ind_T(gd, env, key, n=4000):
     seed = int(hashlib.sha256(f"{key}|{env['id']}".encode()).hexdigest()[:12], 16)  # independent random stream per environment
     rng = np.random.default_rng(seed)
-    X = sample(env["family"], n, rng)
-    y = truth(env["family"], X, env["params"])
+    if env["family"] == "formula":  # no independent implementation of random formulas: engine's noiseless truth on fresh full-range samples, scored with OUR predictor
+        X, y = _S["engine"].World("formula", width=1.0, params=env["params"]).sample(rng, n, "true")
+    else:
+        X = sample(env["family"], n, rng)
+        y = truth(env["family"], X, env["params"])
     if gd.get("model"): return score(_model_predict(gd["model"], X), y)
     if gd.get("feat"): X = np.column_stack([X, feat_apply(gd["feat"], X)])
     return score(ind_predict(gd, X), y)
@@ -245,10 +248,29 @@ def _val_error(spec, view, X, y):
     return float(min(np.mean(np.abs(p - yv) / (np.abs(yv) + 0.05 * np.mean(np.abs(yv)))), 5.0))
 
 
+def raw_dim(engine, env):
+    return engine.World(env["family"], width=1.0, params=env["params"]).d
+
+
+def self_search(engine, env, offset, rows=600, budget=6000):
+    """The agent builds its OWN feature program for THIS task: it searches (feature_gp) on 600 of its own full-range observations, 60% to fit, 40% held out."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    for d in (here, os.path.join(here, "..", "discovery"), "/root/Scratch-rsi/discovery"):
+        if d not in sys.path: sys.path.insert(0, d)
+    import feature_gp as FG
+    w = engine.World(env["family"], width=1.0, params=env["params"])
+    X, y = w.sample(np.random.default_rng(env["seed"] + 55555 + offset), rows, "proxy", (0.5, 1.0))
+    cut = int(0.6 * rows)
+    return FG.search([(X[:cut], y[:cut], X[cut:], y[cut:])], env["seed"] + offset, budget)
+
+
 def select_spec(engine, prog, env, offset, rows=400, margin=0.8):
     """The learner's own decision: draw a small batch of ITS OWN observations (the agent-visible proxy channel), compare every library program and
     'no features' by held-out error on those observations, adopt a program only if it beats 'no features' by the pre-declared margin. No world label is used."""
     lib = prog["feature_library"]
+    if lib == "self":  # no pre-made library: a one-program library from the agent's own search on this task
+        found = self_search(engine, env, offset, budget=prog.get("search_budget", 6000))
+        lib = [dict(world="self", n_raw=raw_dim(engine, env), prog=found)]
     w = engine.World(env["family"], width=1.0, params=env["params"])  # the engine's default width is 0.3 (a narrow slice that hides structure); use the learner's own full-range experiment
     X, y = w.sample(np.random.default_rng(env["seed"] + 77777 + offset), rows, "proxy", (0.5, 1.0))
     # 'no features' gets every view the learner itself has, including the log view with LOGGED inputs (which already solves power laws)
@@ -318,7 +340,7 @@ def run_capture(prog, env, offset, gens):
         fspec = feat_spec(prog, env["family"])
     orig_sample, orig_evinit, orig_est, n_feat = engine.World.sample, engine.Evaluator.__init__, engine.estimate_constant, 0
     if fspec:
-        n_feat = feat_apply(fspec, np.ones((3, len(RANGES[env["family"]])))).shape[1]
+        n_feat = feat_apply(fspec, np.ones((3, raw_dim(engine, env)))).shape[1]
 
         def sample_aug(self, rng, n, mode, window=None):
             X, y = orig_sample(self, rng, n, mode, window)
@@ -459,7 +481,7 @@ def summary(out, gens=150, agree_ok=True):
         if abs(r["mean"]) >= 0.1:
             print(f"per-world mean gain, {r['name']}: " + ", ".join(f"{f} {v:+.3f}" for f, v in r["fam"].items()))
     present = {r["name"] for r in res}
-    for disc in sorted(n for n in present if n.startswith("lsq_discovered") or n in ("lsq_feat", "lsq_featsel", "lsq_featsel_fm")):
+    for disc in sorted(n for n in present if n.startswith("lsq_discovered") or n in ("lsq_feat", "lsq_featsel", "lsq_featsel_fm", "lsq_selfsearch_fm")):
       for other in tuple(o for o in ("lsq_engine", "lsq_ridge9", "lsq_ridge3", "lsq_featsel") if o != disc) + tuple(n for n in sorted(present) if n.startswith("lsq_discovered") and n < disc):
         if {disc, other} <= present:
             e1, d1 = gains(rows, cand=disc); e2, d2 = gains(rows, cand=other)
@@ -508,8 +530,9 @@ def agree(adapter_dir, gens=25):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", required=True, choices=["agree", "controls", "replicate", "discovered", "features", "featsel", "summary"])
+    ap.add_argument("--mode", required=True, choices=["agree", "controls", "replicate", "discovered", "features", "featsel", "selfsearch", "summary"])
     ap.add_argument("--features-from", default=None, help="results.jsonl of discovery/feature_gp.py: best program per world")
+    ap.add_argument("--search-budget", type=int, default=6000, help="evaluations of the per-task feature search (selfsearch mode)")
     ap.add_argument("--families", default=None, help="restrict to these worlds, e.g. drop,pendulum")
     ap.add_argument("--program", default=None, help="discovered program text (see discovery_out/results.jsonl)")
     ap.add_argument("--from-results", default=None, help="results.jsonl of discovery_run.py: use its lowest-regret L1 program")
@@ -552,6 +575,10 @@ def main():
         for nm, rv in (("lsq_ridge9", 1e-9), ("lsq_ridge3", 1e-3)):  # same engine fit, different regulariser
             ab = copy.deepcopy(base); ab["lsq"] = {"kind": "engine", "ridge": rv}; progs[nm] = (ab, 0)
         progs["lsq_discovered" + (f"_{a.tag}" if a.tag else "")] = (dis, 0)
+    if a.mode == "selfsearch":
+        eng = copy.deepcopy(base); eng["lsq"] = {"kind": "engine"}
+        ss = copy.deepcopy(eng); ss["feature_library"] = "self"; ss["final_select"] = True; ss["search_budget"] = a.search_budget
+        progs = {"baseline": (base, 0), "lsq_engine": (eng, 0), "lsq_selfsearch_fm": (ss, 0)}
     if a.mode == "featsel":
         best = {}
         for l in open(a.features_from):
@@ -592,7 +619,9 @@ def main():
     if a.only:
         keep = set(a.only.split(","))
         progs = {k: v for k, v in progs.items() if k in keep}
-    if a.families:
+    if a.mode == "selfsearch":  # random target functions the search has NEVER seen (1-3 variables, depth 2-5); one new formula per environment
+        envs = [dict(id=f"formula-{a.env_base}-{k}", family="formula", seed=a.env_base + 100 * (k % 4) + k, params=dict(fseed=a.env_base + 7 * k, depth=2 + k % 4, nv=1 + (k // 4) % 3)) for k in range(a.envs)]
+    elif a.families:
         fams = set(a.families.split(","))
         envs = [e for e in A.make_envs("independent", a.env_base, 8 * a.envs) if e["family"] in fams][:a.envs]
     else:

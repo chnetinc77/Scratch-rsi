@@ -2,3 +2,20 @@ nohup: ignoring input
 note: feature_gp.py in this folder is the old version; using the built-in operator-probability search instead
 tuned rates taken from candidate 8: {'op': 0.484, 'arg': 0.1, 'const': 0.089, 'insert': 0.09, 'delete': 0.075, 'view': 0.143, 'cross': 0.019}
 48 runs on 3 processes
+   6/48
+   12/48
+   18/48
+   24/48
+   30/48
+   36/48
+   42/48
+   48/48
+24 paired runs, budget 20000 evaluations (not reached = 40000)
+
+drop      uniform  reached 12/12 | median cost 1250 | median final fresh error 0.0109
+drop      tuned    reached 12/12 | median cost 1000 | median final fresh error 0.0109
+pendulum  uniform  reached 12/12 | median cost 500 | median final fresh error 0.0079
+pendulum  tuned    reached 12/12 | median cost 500 | median final fresh error 0.0079
+
+paired cost difference (uniform - tuned): mean +292 evaluations; tuned cheaper in 13, dearer in 4, tied 7; sign-flip p = 0.545 (two-sided)
+verdict: no detectable transfer
