@@ -14,14 +14,57 @@ import argparse, json, multiprocessing as mp, os, sys, time
 import numpy as np
 import feature_gp as F
 
-if not hasattr(F, "KINDS"):  # the level-2 search must be the NEW version (accepts operator probabilities)
-    raise SystemExit("feature_gp.py in this folder is the OLD version (no KINDS / probs support). Upload the new feature_gp.py into this folder and run again.")
+
+
+def _patch_feature_gp(F):
+    """Self-contained: if the folder still has the OLD feature_gp.py, install the new operator-probability search from here (no second upload needed)."""
+    if hasattr(F, "KINDS"):
+        return False
+    from collections import deque
+    F.KINDS = ["op", "arg", "const", "insert", "delete", "view", "cross"]
+
+    def mutate(p, rng, other, probs=None):
+        q = json.loads(json.dumps(p)); c = q["code"]
+        k = F.KINDS[int(rng.choice(len(F.KINDS), p=probs))] if probs is not None else rng.choice(F.KINDS)
+        if k == "op": c[int(rng.integers(len(c)))][0] = int(rng.integers(len(F.OPS)))
+        elif k == "arg": c[int(rng.integers(len(c)))][1 + int(rng.integers(2))] = int(rng.integers(1 << 12))
+        elif k == "const":
+            j = int(rng.integers(3)); q["consts"][j] = float(np.clip(q["consts"][j] * 10 ** rng.normal(0, 0.5), 1e-6, 1e3))
+        elif k == "insert" and len(c) < 9: c.insert(int(rng.integers(len(c) + 1)), F.new_instr(rng))
+        elif k == "delete" and len(c) > 1: c.pop(int(rng.integers(len(c))))
+        elif k == "view": q["view"] = int(rng.integers(3))
+        elif k == "cross":
+            o = other["code"]; a_, b_ = int(rng.integers(len(c) + 1)), int(rng.integers(len(o) + 1))
+            c[:] = (c[:a_] + o[b_:])[:9] or [F.new_instr(rng)]
+        return q
+
+    def search(train_envs, seed, budget, pop=100, probs=None, fresh_envs=None, thr=None, every=500):
+        rng = np.random.default_rng(seed)
+        P = [F.new_prog(rng) for _ in range(pop)]
+        Fit = [F.error(p, train_envs) + 0.002 * len(p["code"]) for p in P]
+        items = {i: (P[i], Fit[i]) for i in range(pop)}
+        Q, nxt, evals, found_at = deque(range(pop)), pop, pop, None
+        while evals < budget:
+            ids = list(items)
+            par = min((ids[int(j)] for j in rng.integers(len(ids), size=5)), key=lambda i: items[i][1])
+            child = mutate(items[par][0], rng, items[ids[int(rng.integers(len(ids)))]][0], probs)
+            items[nxt] = (child, F.error(child, train_envs) + 0.002 * len(child["code"])); Q.append(nxt); nxt += 1; evals += 1
+            del items[Q.popleft()]
+            if fresh_envs is not None and found_at is None and evals % every == 0:
+                if F.error(min(items.values(), key=lambda x: x[1])[0], fresh_envs) <= thr: found_at = evals
+        best = min(items.values(), key=lambda x: x[1])[0]
+        return (best, found_at) if fresh_envs is not None else best
+
+    F.mutate, F.search = mutate, search
+    return True
+
 
 THR = {"pendulum": 0.0090, "drop": 0.0120}
 _S = {}
 
 
 def init(adapter_dir):
+    _patch_feature_gp(F)
     sys.path.insert(0, adapter_dir); sys.path.insert(0, os.path.join(adapter_dir, "..", "ind_eval"))
     import ind_eval as I
     I.init(adapter_dir)
@@ -75,6 +118,7 @@ if __name__ == "__main__":
     ap.add_argument("--summary", action="store_true")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
+    if _patch_feature_gp(F): print("note: feature_gp.py in this folder is the old version; using the built-in operator-probability search instead", flush=True)
     if a.summary:
         summary(a.out); raise SystemExit
     C = {}
