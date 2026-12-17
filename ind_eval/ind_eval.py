@@ -293,17 +293,17 @@ def _model_predict(m, X):
     return p if v == 0 else (np.sqrt(np.maximum(p, 0.0)) if v == 1 else np.exp(np.clip(p, -30, 30)))
 
 
-def final_select(engine, g, fspec, env, offset, rows=400):
+def final_select(engine, g, fspec, env, offset, rows=400, genome_has_features=True, margin=1.0):
     """Final-model choice by the learner's OWN held-out validation: a fresh batch of its own full-range observations; the feature regression is fitted on the first 60%,
     both models are scored on the last 40%; the regression becomes the final model only if its held-out error is strictly lower (then refitted on all rows)."""
     w = engine.World(env["family"], width=1.0, params=env["params"])
     X, y = w.sample(np.random.default_rng(env["seed"] + 99999 + offset), rows, "proxy", (0.5, 1.0))
     cut, view = int(0.6 * rows), fspec["view"]
     err_p = _val_error(fspec, view, X, y)
-    pg = engine.predict(g, np.column_stack([X[cut:], feat_apply(fspec, X[cut:])]))
+    pg = engine.predict(g, np.column_stack([X[cut:], feat_apply(fspec, X[cut:])]) if genome_has_features else X[cut:])
     yv = y[cut:]
     err_g = float(min(np.mean(np.abs(pg - yv) / (np.abs(yv) + 0.05 * np.mean(np.abs(yv)))), 5.0))
-    if err_p < err_g:
+    if err_p < margin * err_g:
         tv = (lambda t: t) if view == 0 else ((lambda t: t ** 2) if view == 1 else (lambda t: np.log(np.maximum(t, 1e-6))))
         wts = _fit(_design(fspec, X), tv(y))
         if wts is not None and np.all(np.isfinite(wts)):
@@ -339,7 +339,8 @@ def run_capture(prog, env, offset, gens):
     else:
         fspec = feat_spec(prog, env["family"])
     orig_sample, orig_evinit, orig_est, n_feat = engine.World.sample, engine.Evaluator.__init__, engine.estimate_constant, 0
-    if fspec:
+    prog_only = bool(prog.get("program_only"))
+    if fspec and not prog_only:
         n_feat = feat_apply(fspec, np.ones((3, raw_dim(engine, env)))).shape[1]
 
         def sample_aug(self, rng, n, mode, window=None):
@@ -376,9 +377,9 @@ def run_capture(prog, env, offset, gens):
     g = next(g for g, t in reversed(seen) if t == t_log)  # the genome that produced the engine's reported final T
     gd = genome_to_dict(g)
     if fspec and prog.get("final_select"):
-        fm = final_select(engine, g, fspec, env, offset)  # engine patches are already restored here, so sampling is raw
+        fm = final_select(engine, g, fspec, env, offset, genome_has_features=not prog_only, margin=0.9 if prog_only else 1.0)  # engine patches are already restored here, so sampling is raw
         if fm: gd["model"] = fm
-    if fspec: gd["feat"] = fspec  # the independent evaluator must build the same input columns from the raw inputs
+    if fspec and not prog_only: gd["feat"] = fspec  # the independent evaluator must build the same input columns from the raw inputs
     if chosen is not None: gd["chosen"] = chosen
     return t_log, gd
 
@@ -481,7 +482,7 @@ def summary(out, gens=150, agree_ok=True):
         if abs(r["mean"]) >= 0.1:
             print(f"per-world mean gain, {r['name']}: " + ", ".join(f"{f} {v:+.3f}" for f, v in r["fam"].items()))
     present = {r["name"] for r in res}
-    for disc in sorted(n for n in present if n.startswith("lsq_discovered") or n in ("lsq_feat", "lsq_featsel", "lsq_featsel_fm", "lsq_selfsearch_fm")):
+    for disc in sorted(n for n in present if n.startswith("lsq_discovered") or n in ("lsq_feat", "lsq_featsel", "lsq_featsel_fm", "lsq_selfsearch_fm", "lsq_selfsearch_po")):
       for other in tuple(o for o in ("lsq_engine", "lsq_ridge9", "lsq_ridge3", "lsq_featsel") if o != disc) + tuple(n for n in sorted(present) if n.startswith("lsq_discovered") and n < disc):
         if {disc, other} <= present:
             e1, d1 = gains(rows, cand=disc); e2, d2 = gains(rows, cand=other)
@@ -578,7 +579,8 @@ def main():
     if a.mode == "selfsearch":
         eng = copy.deepcopy(base); eng["lsq"] = {"kind": "engine"}
         ss = copy.deepcopy(eng); ss["feature_library"] = "self"; ss["final_select"] = True; ss["search_budget"] = a.search_budget
-        progs = {"baseline": (base, 0), "lsq_engine": (eng, 0), "lsq_selfsearch_fm": (ss, 0)}
+        po = copy.deepcopy(ss); po["program_only"] = True
+        progs = {"baseline": (base, 0), "lsq_engine": (eng, 0), "lsq_selfsearch_fm": (ss, 0), "lsq_selfsearch_po": (po, 0)}
     if a.mode == "featsel":
         best = {}
         for l in open(a.features_from):
