@@ -1,0 +1,24 @@
+nohup: ignoring input
+240 runs to do (0 already done) on 3 processes; independent environments: 40
+   20/240 runs, 63s
+   40/240 runs, 138s
+   60/240 runs, 203s
+   80/240 runs, 260s
+   100/240 runs, 350s
+   120/240 runs, 459s
+   140/240 runs, 564s
+   160/240 runs, 649s
+   180/240 runs, 806s
+   200/240 runs, 942s
+   220/240 runs, 1084s
+   240/240 runs, 1215s
+240 runs | decision rule: mean independent gain >= 0.01, bootstrap CI lower bound > 0, Holm-adjusted p < 0.05, no family mean below -0.03, engines agree
+
+candidate        envs   gain (independent)               95% CI       p  Holm p engine gain  verdict
+lsq_engine         40              +0.2403   [+0.1810, +0.3036]   0.000   0.000     +0.2399  REFERENCE: hand-written analytic fit (known large gain) detected
+lsq_selfsearch_po   40              +0.4793   [+0.4161, +0.5465]   0.000   0.000     +0.2399  ACCEPT (evidence only; promotion needs a human)
+
+1 of 1 tested candidates meet the pre-registered rule (controls and the hand-written reference are excluded from the count and from the Holm family).
+per-world mean gain, lsq_engine: formula +0.240
+per-world mean gain, lsq_selfsearch_po: formula +0.479
+lsq_selfsearch_po minus lsq_engine (paired over 40 environments): +0.2390  95% CI [+0.1684, +0.3120]  -> discovered better

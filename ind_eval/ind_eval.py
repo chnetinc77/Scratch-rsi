@@ -321,11 +321,40 @@ def feat_spec(prog, family):
 _S = {}
 
 
+def install_heldout_ops(engine):
+    """HELD-OUT OPERATIONS: random target functions built from operations that are NOT in the feature-search vocabulary (tanh, abs, cube, arctan, Gaussian bump, sigmoid,
+    max, min, hypotenuse; add and mul kept so trees can combine). Only the engine's op lists and tree interpreter are swapped, from outside; the engine file is untouched."""
+    engine.F_UN = ["tanh", "abs", "cube", "atan", "gauss", "sigm"]
+    engine.F_BIN = ["max", "min", "hyp", "add", "mul"]
+
+    def ev(t, X):
+        k = t[0]
+        if k == "x": return X[:, t[1]]
+        if k == "c": return np.full(len(X), t[1])
+        a = ev(t[1], X)
+        with np.errstate(all="ignore"):
+            if k == "tanh": return np.tanh(a)
+            if k == "abs": return np.abs(a)
+            if k == "cube": return np.clip(a ** 3, -1e6, 1e6)
+            if k == "atan": return np.arctan(a)
+            if k == "gauss": return np.exp(-np.clip(a * a, 0, 50))
+            if k == "sigm": return 1.0 / (1.0 + np.exp(-np.clip(a, -30, 30)))
+            b = ev(t[2], X)
+            if k == "max": return np.maximum(a, b)
+            if k == "min": return np.minimum(a, b)
+            if k == "hyp": return np.sqrt(a * a + b * b)
+            if k == "add": return a + b
+            return a * b
+    engine.eval_formula = ev
+
+
 def init(adapter_dir):
     sys.path.insert(0, adapter_dir)
     import agent_a_evo12 as A
     engine, digest = A.load_engine()  # refuses to run if the engine's SHA-256 is not the protected one
     _S.update(A=A, engine=engine, digest=digest)
+    if os.environ.get("IND_EVAL_HELDOUT_OPS") == "1":  # set in the shell for the held-out-operations experiment; every worker inherits it
+        install_heldout_ops(engine)
 
 
 def run_capture(prog, env, offset, gens):
