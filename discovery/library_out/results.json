@@ -1,0 +1,81 @@
+[
+ {
+  "round": 0,
+  "arm": "learned",
+  "macros": [],
+  "solve_rate": 0.6875,
+  "mean_cost": 1155.0
+ },
+ {
+  "round": 1,
+  "arm": "learned",
+  "macros": [
+   "L1 = SIN(SQRT(A))",
+   "L2 = SQRT(SIN(A))"
+  ],
+  "solve_rate": 0.725,
+  "mean_cost": 1055.0
+ },
+ {
+  "round": 1,
+  "arm": "random",
+  "macros": [
+   "R1 = MUL(SIN(A), B)",
+   "R2 = SIN(INV(DIV(A, B)))",
+   "R3 = MUL(EXP(A), EXP(A))"
+  ],
+  "solve_rate": 0.725,
+  "mean_cost": 1065.0
+ },
+ {
+  "round": 2,
+  "arm": "learned",
+  "macros": [
+   "L1 = SIN(SQRT(A))",
+   "L2 = SQRT(SIN(A))"
+  ],
+  "solve_rate": 0.725,
+  "mean_cost": 1055.0
+ },
+ {
+  "round": 2,
+  "arm": "random",
+  "macros": [
+   "R1 = MUL(SIN(A), B)",
+   "R2 = SIN(INV(DIV(A, B)))",
+   "R3 = MUL(EXP(A), EXP(A))",
+   "R4 = SQ(MUL(A, B))",
+   "R5 = LOG(SIN(A))",
+   "R6 = R2(A, INV(B))"
+  ],
+  "solve_rate": 0.7125,
+  "mean_cost": 1091.25
+ },
+ {
+  "round": 3,
+  "arm": "learned",
+  "macros": [
+   "L1 = SIN(SQRT(A))",
+   "L2 = SQRT(SIN(A))"
+  ],
+  "solve_rate": 0.725,
+  "mean_cost": 1055.0
+ },
+ {
+  "round": 3,
+  "arm": "random",
+  "macros": [
+   "R1 = MUL(SIN(A), B)",
+   "R2 = SIN(INV(DIV(A, B)))",
+   "R3 = MUL(EXP(A), EXP(A))",
+   "R4 = SQ(MUL(A, B))",
+   "R5 = LOG(SIN(A))",
+   "R6 = R2(A, INV(B))",
+   "R7 = LOG(SQRT(A))",
+   "R8 = SIN(DIV(A, R3(B)))",
+   "R9 = R5(LOG(A))"
+  ],
+  "solve_rate": 0.75,
+  "mean_cost": 1013.75
+ }
+]

@@ -17,9 +17,30 @@ UN = ["NEG", "SQ", "SQRT", "LOG", "EXP", "INV", "SIN", "COS"]
 BI = ["ADD", "SUB", "MUL", "DIV"]
 OPS = UN + BI
 K_OUT = 4
+ARITY = {n: 1 for n in UN}
+ARITY.update({n: 2 for n in BI})
+MACROS = {}   # name -> (arity, tree); tree leaves are "A" / "B", inner nodes (op, child[, child])
+
+
+def register_macros(macros):
+    """Reset the vocabulary to the base operations plus the given learned macros [(name, arity, tree), ...]. OPS is changed in place so every user of it sees the change."""
+    OPS[:] = UN + BI
+    MACROS.clear()
+    for n in [k for k in ARITY if k not in UN and k not in BI]:
+        del ARITY[n]
+    for name, arity, tree in macros:
+        MACROS[name] = (arity, tree); ARITY[name] = arity; OPS.append(name)
+
+
+def _eval_macro(t, a, b):
+    if t == "A": return a
+    if t == "B": return b
+    return apply_op(t[0], _eval_macro(t[1], a, b), _eval_macro(t[2], a, b) if len(t) > 2 else None)
 
 
 def apply_op(name, a, b):
+    if name in MACROS:
+        return _eval_macro(MACROS[name][1], a, b)
     with np.errstate(all="ignore"):
         if name == "NEG": r = -a
         elif name == "SQ": r = a * a
@@ -96,9 +117,12 @@ def new_prog(rng):
     return dict(code=[new_instr(rng) for _ in range(int(rng.integers(1, 6)))], consts=[float(10 ** rng.uniform(-4, 2)) for _ in range(3)], view=int(rng.integers(3)))
 
 
-def mutate(p, rng, other):
+KINDS = ["op", "arg", "const", "insert", "delete", "view", "cross"]
+
+
+def mutate(p, rng, other, probs=None):
     q = json.loads(json.dumps(p)); c = q["code"]
-    k = rng.choice(["op", "arg", "const", "insert", "delete", "view", "cross"])
+    k = KINDS[int(rng.choice(len(KINDS), p=probs))] if probs is not None else rng.choice(KINDS)
     if k == "op": c[int(rng.integers(len(c)))][0] = int(rng.integers(len(OPS)))
     elif k == "arg": c[int(rng.integers(len(c)))][1 + int(rng.integers(2))] = int(rng.integers(1 << 12))
     elif k == "const":
@@ -118,26 +142,30 @@ def show(p, names):
     out = []
     for op, a, b in p["code"]:
         nm = OPS[op % len(OPS)]
-        args = [reg[a % len(reg)]] + ([reg[b % len(reg)]] if nm in BI else [])
+        args = [reg[a % len(reg)]] + ([reg[b % len(reg)]] if ARITY.get(nm, 2) == 2 else [])
         reg.append(f"f{len(reg) - nreg + 1}")
         out.append(f"{reg[-1]} = {nm}({', '.join(args)})")
     return "; ".join(out) + f"   view={['lin','sq','log'][p['view']]} consts={[f'{c:.3g}' for c in p['consts']]}  (features = last {K_OUT} of f)"
 
 
-def search(train_envs, seed, budget, pop=100):
+def search(train_envs, seed, budget, pop=100, probs=None, fresh_envs=None, thr=None, every=500):
     rng = np.random.default_rng(seed)
     P = [new_prog(rng) for _ in range(pop)]
     F = [error(p, train_envs) + 0.002 * len(p["code"]) for p in P]
     items = {i: (P[i], F[i]) for i in range(pop)}
     from collections import deque
     Q, nxt, evals = deque(range(pop)), pop, pop
+    found_at = None
     while evals < budget:
         ids = list(items)
         par = min((ids[int(j)] for j in rng.integers(len(ids), size=5)), key=lambda i: items[i][1])
-        child = mutate(items[par][0], rng, items[ids[int(rng.integers(len(ids)))]][0])
+        child = mutate(items[par][0], rng, items[ids[int(rng.integers(len(ids)))]][0], probs)
         items[nxt] = (child, error(child, train_envs) + 0.002 * len(child["code"])); Q.append(nxt); nxt += 1; evals += 1
         del items[Q.popleft()]
-    return min(items.values(), key=lambda x: x[1])[0]
+        if fresh_envs is not None and found_at is None and evals % every == 0:
+            if error(min(items.values(), key=lambda x: x[1])[0], fresh_envs) <= thr: found_at = evals
+    best = min(items.values(), key=lambda x: x[1])[0]
+    return (best, found_at) if fresh_envs is not None else best
 
 
 def make_envs(I, A, family, n, base, rows=400, seed=0, source="independent"):
