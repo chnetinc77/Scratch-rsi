@@ -1,0 +1,23 @@
+nohup: ignoring input
+40 training tasks and 40 fresh test tasks that need structure (no-feature error > 0.05); success = fresh-sample error <= 0.03
+round 0 learned  vocabulary +0 macros | solved 56% of 80 task-runs at budget 1500 | mean cost 1699
+   [learned] training tasks solved 28/40; added: SQ(ADD(A, B)) (in 5 tasks), SQ(INV(A)) (in 2 tasks), INV(DIV(A, B)) (in 2 tasks)
+   [random] training tasks solved 28/40; added: INV(DIV(A, B)) (in 2 tasks), MUL(A, INV(B)) (in 1 tasks), SQRT(SIN(A)) (in 1 tasks)
+round 1 learned  vocabulary +3 macros | solved 60% of 80 task-runs at budget 1500 | mean cost 1499
+round 1 random   vocabulary +3 macros | solved 55% of 80 task-runs at budget 1500 | mean cost 1679
+   [learned] training tasks solved 32/40; added: SQRT(MUL(A, B)) (in 4 tasks)
+   [random] training tasks solved 32/40; added: DIV(A, EXP(B)) (in 1 tasks), R2(A, SQ(B)) (in 1 tasks), SQ(ADD(A, B)) (in 3 tasks)
+round 2 learned  vocabulary +4 macros | solved 62% of 80 task-runs at budget 1500 | mean cost 1415
+round 2 random   vocabulary +6 macros | solved 62% of 80 task-runs at budget 1500 | mean cost 1476
+   [learned] training tasks solved 33/40; added: L3(A, SIN(B)) (in 2 tasks)
+   [random] training tasks solved 34/40; added: SQRT(DIV(A, B)) (in 1 tasks), R4(R2(A, B), B) (in 1 tasks), MUL(LOG(A), R3(B)) (in 1 tasks)
+round 3 learned  vocabulary +5 macros | solved 70% of 80 task-runs at budget 1500 | mean cost 1296
+round 3 random   vocabulary +9 macros | solved 68% of 80 task-runs at budget 1500 | mean cost 1292
+
+PAIRED COMPARISONS (same fresh tasks and seeds):
+   round 1 learned vs round 0: mean cost saving +200 evaluations; cheaper in 35, dearer in 12, tied 33; sign-flip p = 0.033
+   round 1 learned vs RANDOM control: mean cost saving +180 evaluations; cheaper in 36, dearer in 14, tied 30; sign-flip p = 0.088
+   round 2 learned vs round 0: mean cost saving +284 evaluations; cheaper in 34, dearer in 11, tied 35; sign-flip p = 0.001
+   round 2 learned vs RANDOM control: mean cost saving +61 evaluations; cheaper in 23, dearer in 21, tied 36; sign-flip p = 0.508
+   round 3 learned vs round 0: mean cost saving +402 evaluations; cheaper in 39, dearer in 11, tied 30; sign-flip p = 0.000
+   round 3 learned vs RANDOM control: mean cost saving -4 evaluations; cheaper in 24, dearer in 29, tied 27; sign-flip p = 0.979

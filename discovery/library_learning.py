@@ -39,6 +39,34 @@ def make_task(k, base, rows=600):
     return dict(id=base + k, train=draw(seed + 11), test=draw(seed + 22), d=world.d)
 
 
+MOTIFS = [  # hidden from the agent: reusable two- and three-operation motifs over two inputs
+    lambda a, b: a / (b * b + 1e-9),
+    lambda a, b: np.exp(-np.clip(a / (np.abs(b) + 1e-9), 0, 30)),
+    lambda a, b: np.sqrt(np.abs(a * b)),
+    lambda a, b: np.sin(a) / (np.abs(b) + 1e-9),
+    lambda a, b: (a + b) ** 2,
+    lambda a, b: 1.0 / (a * a + 1e-9) + 0 * b,
+]
+
+
+def make_task_motif(k, base, rows=600):
+    """y = c1 * motif_i(x_p, x_q) + c2 * motif_j(x_r, x_s) with random motifs from the pool, random input assignments and coefficients, 1% noise. Independent of the engine."""
+    rng = np.random.default_rng(base + 31 * k)
+    d = 3
+    i, j = rng.choice(len(MOTIFS), 2, replace=False)
+    p = rng.choice(d, 2, replace=False); q = rng.choice(d, 2, replace=False)
+    c = rng.choice([-1.0, 1.0], 2) * rng.uniform(0.5, 2.0, 2)
+    def draw(seed):
+        r = np.random.default_rng(seed)
+        X = 0.5 + 2.5 * r.random((rows, d))
+        y = c[0] * MOTIFS[i](X[:, p[0]], X[:, p[1]]) + c[1] * MOTIFS[j](X[:, q[0]], X[:, q[1]])
+        y = y / (np.std(y) + 1e-9)
+        y = y * (1 + 0.01 * r.normal(size=rows))
+        cut = int(0.6 * rows)
+        return (X[:cut], y[:cut], X[cut:], y[cut:])
+    return dict(id=base + k, train=draw(base + 31 * k + 1), test=draw(base + 31 * k + 2), d=d)
+
+
 def baseline_error(task):
     t = task["test"]
     e1 = min(F.error(dict(code=[], consts=[1, 1, 1], view=v), [t], raw_only=True) for v in range(3))
@@ -46,10 +74,10 @@ def baseline_error(task):
     return min(e1, F.error(dict(code=[], consts=[1, 1, 1], view=2), [tl], raw_only=True))
 
 
-def hard_tasks(n, base):
+def hard_tasks(n, base, kind="formula"):
     out, k = [], 0
     while len(out) < n and k < 6 * n:
-        t = make_task(k, base); k += 1
+        t = (make_task_motif if kind == "motif" else make_task)(k, base); k += 1
         if baseline_error(t) > 0.05: out.append(t)
     return out
 
@@ -124,6 +152,31 @@ def pick(cnt, size, k, mode, rng, have):
     return pool[:k]
 
 
+def random_trees(k, rng, have):
+    """CLEAN control: k random 2-3 operation sub-programs generated from scratch over the CURRENT vocabulary - NOT taken from the agent's solutions."""
+    def build(n):
+        if n == 0: return str(rng.choice(["A", "B"]))
+        name = F.OPS[int(rng.integers(len(F.OPS)))]
+        if F.ARITY.get(name, 2) == 1: return (name, build(n - 1))
+        left = int(rng.integers(0, n))
+        return (name, build(left), build(n - 1 - left))
+    def leaves(t, out):
+        if isinstance(t, str): out.add(t)
+        else:
+            for c in t[1:]: leaves(c, out)
+    chosen, size, cnt, tries = [], {}, {}, 0
+    while len(chosen) < k and tries < 200:
+        tries += 1
+        t = build(int(rng.integers(2, 4)))
+        if isinstance(t, str) or n_ops(t) < 2 or repr(t) in have: continue
+        L = set(); leaves(t, L)
+        if "A" not in L: continue
+        key = (repr(t), 2 if "B" in L else 1)
+        if key in size: continue
+        chosen.append(key); size[key] = (t, n_ops(t)); cnt[key] = 0
+    return chosen, cnt, size
+
+
 def show_tree(t):
     return t if isinstance(t, str) else f"{t[0]}({', '.join(show_tree(c) for c in t[1:])})"
 
@@ -143,15 +196,17 @@ def main():
     ap.add_argument("--test-base", type=int, default=72000)
     ap.add_argument("--procs", type=int, default=3)
     ap.add_argument("--out", default="library_out")
+    ap.add_argument("--control", default="subtrees", choices=["subtrees", "trees"], help="random arm: subtrees = random picks from the agent's own solved programs (still partly learned); trees = random sub-programs generated from scratch (clean control)")
+    ap.add_argument("--tasks", default="formula", choices=["formula", "motif"], help="motif = POSITIVE CONTROL for the test: tasks built from a hidden pool of reusable sub-programs")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
-    init(a.adapter_dir)
-    train, test = hard_tasks(a.n_train, a.train_base), hard_tasks(a.n_test, a.test_base)
+    if a.tasks == "formula": init(a.adapter_dir)  # the motif tasks need no engine
+    train, test = hard_tasks(a.n_train, a.train_base, a.tasks), hard_tasks(a.n_test, a.test_base, a.tasks)
     print(f"{len(train)} training tasks and {len(test)} fresh test tasks that need structure (no-feature error > 0.05); success = fresh-sample error <= {a.thr}", flush=True)
     rng = np.random.default_rng(7)
     vocab = {"learned": [], "random": []}
     table, store = [], {}
-    pool = mp.Pool(a.procs, initializer=init, initargs=(a.adapter_dir,))
+    pool = mp.Pool(a.procs, initializer=(init if a.tasks == "formula" else None), initargs=((a.adapter_dir,) if a.tasks == "formula" else ()))
     for rnd in range(a.rounds + 1):
         for arm in (["learned"] if rnd == 0 else ["learned", "random"]):
             res = pool.map(job_solve, [(vocab[arm], t, a.test_budget, 5000 + s, a.thr) for t in test for s in range(a.seeds)])
@@ -167,7 +222,10 @@ def main():
             solved = [(r["prog"], t["d"]) for r, t in zip(res, train) if r["found"] is not None]
             cnt, size = candidates([p for p, _ in solved], [d for _, d in solved])
             have = {repr(t) for _, _, t in vocab[arm]}
-            chosen = pick(cnt, size, a.k, arm, rng, have)
+            if arm == "random" and a.control == "trees":
+                chosen, cnt, size = random_trees(a.k, rng, have)
+            else:
+                chosen = pick(cnt, size, a.k, arm, rng, have)
             for (key, arity) in chosen:
                 tree = size[(key, arity)][0]
                 vocab[arm].append((f"{'L' if arm == 'learned' else 'R'}{len(vocab[arm]) + 1}", arity, tree))

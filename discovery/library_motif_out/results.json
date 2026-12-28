@@ -1,0 +1,87 @@
+[
+ {
+  "round": 0,
+  "arm": "learned",
+  "macros": [],
+  "solve_rate": 0.5625,
+  "mean_cost": 1698.75
+ },
+ {
+  "round": 1,
+  "arm": "learned",
+  "macros": [
+   "L1 = SQ(ADD(A, B))",
+   "L2 = SQ(INV(A))",
+   "L3 = INV(DIV(A, B))"
+  ],
+  "solve_rate": 0.6,
+  "mean_cost": 1498.75
+ },
+ {
+  "round": 1,
+  "arm": "random",
+  "macros": [
+   "R1 = INV(DIV(A, B))",
+   "R2 = MUL(A, INV(B))",
+   "R3 = SQRT(SIN(A))"
+  ],
+  "solve_rate": 0.55,
+  "mean_cost": 1678.75
+ },
+ {
+  "round": 2,
+  "arm": "learned",
+  "macros": [
+   "L1 = SQ(ADD(A, B))",
+   "L2 = SQ(INV(A))",
+   "L3 = INV(DIV(A, B))",
+   "L4 = SQRT(MUL(A, B))"
+  ],
+  "solve_rate": 0.625,
+  "mean_cost": 1415.0
+ },
+ {
+  "round": 2,
+  "arm": "random",
+  "macros": [
+   "R1 = INV(DIV(A, B))",
+   "R2 = MUL(A, INV(B))",
+   "R3 = SQRT(SIN(A))",
+   "R4 = DIV(A, EXP(B))",
+   "R5 = R2(A, SQ(B))",
+   "R6 = SQ(ADD(A, B))"
+  ],
+  "solve_rate": 0.625,
+  "mean_cost": 1476.25
+ },
+ {
+  "round": 3,
+  "arm": "learned",
+  "macros": [
+   "L1 = SQ(ADD(A, B))",
+   "L2 = SQ(INV(A))",
+   "L3 = INV(DIV(A, B))",
+   "L4 = SQRT(MUL(A, B))",
+   "L5 = L3(A, SIN(B))"
+  ],
+  "solve_rate": 0.7,
+  "mean_cost": 1296.25
+ },
+ {
+  "round": 3,
+  "arm": "random",
+  "macros": [
+   "R1 = INV(DIV(A, B))",
+   "R2 = MUL(A, INV(B))",
+   "R3 = SQRT(SIN(A))",
+   "R4 = DIV(A, EXP(B))",
+   "R5 = R2(A, SQ(B))",
+   "R6 = SQ(ADD(A, B))",
+   "R7 = SQRT(DIV(A, B))",
+   "R8 = R4(R2(A, B), B)",
+   "R9 = MUL(LOG(A), R3(B))"
+  ],
+  "solve_rate": 0.675,
+  "mean_cost": 1292.5
+ }
+]
