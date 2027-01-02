@@ -1,0 +1,131 @@
+nohup: ignoring input
+40 training and 40 fresh test tasks; budget 1500; training episodes per trained improver: 384
+repeat 0: training rl_cf
+      iter 1/16 mean reward 0.433 solved 0.54
+      iter 2/16 mean reward 0.368 solved 0.46
+      iter 3/16 mean reward 0.451 solved 0.54
+      iter 4/16 mean reward 0.400 solved 0.50
+      iter 5/16 mean reward 0.433 solved 0.54
+      iter 6/16 mean reward 0.451 solved 0.58
+      iter 7/16 mean reward 0.424 solved 0.58
+      iter 8/16 mean reward 0.407 solved 0.50
+      iter 9/16 mean reward 0.336 solved 0.42
+      iter 10/16 mean reward 0.432 solved 0.54
+      iter 11/16 mean reward 0.482 solved 0.62
+      iter 12/16 mean reward 0.383 solved 0.50
+      iter 13/16 mean reward 0.415 solved 0.54
+      iter 14/16 mean reward 0.394 solved 0.50
+      iter 15/16 mean reward 0.392 solved 0.50
+      iter 16/16 mean reward 0.421 solved 0.50
+repeat 0: training rl_ctx
+      iter 1/16 mean reward 0.482 solved 0.62
+      iter 2/16 mean reward 0.417 solved 0.50
+      iter 3/16 mean reward 0.522 solved 0.62
+      iter 4/16 mean reward 0.418 solved 0.54
+      iter 5/16 mean reward 0.481 solved 0.62
+      iter 6/16 mean reward 0.562 solved 0.71
+      iter 7/16 mean reward 0.463 solved 0.58
+      iter 8/16 mean reward 0.429 solved 0.54
+      iter 9/16 mean reward 0.415 solved 0.50
+      iter 10/16 mean reward 0.481 solved 0.62
+      iter 11/16 mean reward 0.471 solved 0.58
+      iter 12/16 mean reward 0.392 solved 0.54
+      iter 13/16 mean reward 0.453 solved 0.58
+      iter 14/16 mean reward 0.361 solved 0.46
+      iter 15/16 mean reward 0.383 solved 0.50
+      iter 16/16 mean reward 0.368 solved 0.46
+repeat 0: metasearch
+repeat 1: training rl_cf
+      iter 1/16 mean reward 0.489 solved 0.58
+      iter 2/16 mean reward 0.419 solved 0.54
+      iter 3/16 mean reward 0.511 solved 0.62
+      iter 4/16 mean reward 0.515 solved 0.67
+      iter 5/16 mean reward 0.443 solved 0.54
+      iter 6/16 mean reward 0.556 solved 0.67
+      iter 7/16 mean reward 0.463 solved 0.58
+      iter 8/16 mean reward 0.411 solved 0.50
+      iter 9/16 mean reward 0.446 solved 0.54
+      iter 10/16 mean reward 0.549 solved 0.71
+      iter 11/16 mean reward 0.493 solved 0.67
+      iter 12/16 mean reward 0.344 solved 0.42
+      iter 13/16 mean reward 0.421 solved 0.54
+      iter 14/16 mean reward 0.468 solved 0.58
+      iter 15/16 mean reward 0.436 solved 0.54
+      iter 16/16 mean reward 0.404 solved 0.50
+repeat 1: training rl_ctx
+      iter 1/16 mean reward 0.400 solved 0.54
+      iter 2/16 mean reward 0.451 solved 0.58
+      iter 3/16 mean reward 0.419 solved 0.50
+      iter 4/16 mean reward 0.408 solved 0.58
+      iter 5/16 mean reward 0.429 solved 0.54
+      iter 6/16 mean reward 0.382 solved 0.46
+      iter 7/16 mean reward 0.394 solved 0.54
+      iter 8/16 mean reward 0.282 solved 0.42
+      iter 9/16 mean reward 0.294 solved 0.38
+      iter 10/16 mean reward 0.164 solved 0.21
+      iter 11/16 mean reward 0.192 solved 0.21
+      iter 12/16 mean reward 0.060 solved 0.08
+      iter 13/16 mean reward 0.074 solved 0.08
+      iter 14/16 mean reward 0.000 solved 0.00
+      iter 15/16 mean reward 0.090 solved 0.12
+      iter 16/16 mean reward 0.122 solved 0.17
+repeat 1: metasearch
+repeat 2: training rl_cf
+      iter 1/16 mean reward 0.410 solved 0.50
+      iter 2/16 mean reward 0.496 solved 0.62
+      iter 3/16 mean reward 0.468 solved 0.58
+      iter 4/16 mean reward 0.454 solved 0.58
+      iter 5/16 mean reward 0.442 solved 0.58
+      iter 6/16 mean reward 0.464 solved 0.58
+      iter 7/16 mean reward 0.479 solved 0.58
+      iter 8/16 mean reward 0.438 solved 0.54
+      iter 9/16 mean reward 0.493 solved 0.67
+      iter 10/16 mean reward 0.467 solved 0.58
+      iter 11/16 mean reward 0.569 solved 0.71
+      iter 12/16 mean reward 0.476 solved 0.58
+      iter 13/16 mean reward 0.489 solved 0.62
+      iter 14/16 mean reward 0.490 solved 0.62
+      iter 15/16 mean reward 0.438 solved 0.54
+      iter 16/16 mean reward 0.456 solved 0.54
+repeat 2: training rl_ctx
+      iter 1/16 mean reward 0.461 solved 0.58
+      iter 2/16 mean reward 0.471 solved 0.62
+      iter 3/16 mean reward 0.418 solved 0.50
+      iter 4/16 mean reward 0.382 solved 0.50
+      iter 5/16 mean reward 0.494 solved 0.62
+      iter 6/16 mean reward 0.517 solved 0.62
+      iter 7/16 mean reward 0.365 solved 0.46
+      iter 8/16 mean reward 0.474 solved 0.58
+      iter 9/16 mean reward 0.431 solved 0.58
+      iter 10/16 mean reward 0.440 solved 0.54
+      iter 11/16 mean reward 0.468 solved 0.58
+      iter 12/16 mean reward 0.435 solved 0.54
+      iter 13/16 mean reward 0.458 solved 0.54
+      iter 14/16 mean reward 0.444 solved 0.54
+      iter 15/16 mean reward 0.440 solved 0.54
+      iter 16/16 mean reward 0.533 solved 0.67
+repeat 2: metasearch
+
+HELD-OUT RESULTS (40 fresh tasks x 2 seeds; budget 1500)
+  bandit     solved  51.2% | mean cost    1789 | mean reward 0.404
+  meta_0     solved  61.3% | mean cost    1551 | mean reward 0.483
+  meta_1     solved  57.5% | mean cost    1635 | mean reward 0.455
+  meta_2     solved  47.5% | mean cost    1891 | mean reward 0.370
+  rl_cf_0    solved  43.8% | mean cost    1956 | mean reward 0.348
+  rl_cf_1    solved  51.2% | mean cost    1789 | mean reward 0.404
+  rl_cf_2    solved  51.2% | mean cost    1762 | mean reward 0.412
+  rl_ctx_0   solved  36.2% | mean cost    2214 | mean reward 0.262
+  rl_ctx_1   solved  12.5% | mean cost    2720 | mean reward 0.093
+  rl_ctx_2   solved  56.2% | mean cost    1631 | mean reward 0.456
+  uniform    solved  56.2% | mean cost    1680 | mean reward 0.440
+
+PAIRED over tasks (costs averaged over repeats and seeds; positive saving = better than the second):
+  rl_cf      vs uniform   : saving    -156 evaluations, better in 10, worse in 19, p = 0.022
+  rl_ctx     vs uniform   : saving    -508 evaluations, better in 3, worse in 25, p = 0.000
+  metasearch vs uniform   : saving     -13 evaluations, better in 14, worse in 13, p = 0.861
+  bandit     vs uniform   : saving    -109, better in 15, worse in 13, p = 0.285
+  rl_cf      vs metasearch: saving    -143 evaluations, better in 11, worse in 17, p = 0.021
+  rl_ctx     vs metasearch: saving    -496 evaluations, better in 0, worse in 27, p = 0.000
+
+training variance (each trained improver alone vs uniform, mean cost saving): {'rl_cf_0': -276.0, 'rl_cf_1': -109.0, 'rl_cf_2': -82.0, 'rl_ctx_0': -534.0, 'rl_ctx_1': -1040.0, 'rl_ctx_2': 49.0}
+RULE: RL works only if rl_cf or rl_ctx beats BOTH uniform and metasearch with p < 0.05 (positive saving).

@@ -1,0 +1,87 @@
+[
+ {
+  "round": 0,
+  "arm": "learned",
+  "macros": [],
+  "solve_rate": 0.5625,
+  "mean_cost": 1698.75
+ },
+ {
+  "round": 1,
+  "arm": "learned",
+  "macros": [
+   "L1 = SQ(ADD(A, B))",
+   "L2 = SQ(INV(A))",
+   "L3 = INV(DIV(A, B))"
+  ],
+  "solve_rate": 0.6,
+  "mean_cost": 1498.75
+ },
+ {
+  "round": 1,
+  "arm": "random",
+  "macros": [
+   "R1 = NEG(LOG(A))",
+   "R2 = MUL(A, SUB(B, SQ(A)))",
+   "R3 = DIV(A, SIN(B))"
+  ],
+  "solve_rate": 0.5375,
+  "mean_cost": 1710.0
+ },
+ {
+  "round": 2,
+  "arm": "learned",
+  "macros": [
+   "L1 = SQ(ADD(A, B))",
+   "L2 = SQ(INV(A))",
+   "L3 = INV(DIV(A, B))",
+   "L4 = SQRT(MUL(A, B))"
+  ],
+  "solve_rate": 0.625,
+  "mean_cost": 1415.0
+ },
+ {
+  "round": 2,
+  "arm": "random",
+  "macros": [
+   "R1 = NEG(LOG(A))",
+   "R2 = MUL(A, SUB(B, SQ(A)))",
+   "R3 = DIV(A, SIN(B))",
+   "R4 = COS(R3(DIV(B, B), A))",
+   "R5 = SIN(LOG(R1(A)))",
+   "R6 = SUB(A, SIN(NEG(A)))"
+  ],
+  "solve_rate": 0.4625,
+  "mean_cost": 1970.0
+ },
+ {
+  "round": 3,
+  "arm": "learned",
+  "macros": [
+   "L1 = SQ(ADD(A, B))",
+   "L2 = SQ(INV(A))",
+   "L3 = INV(DIV(A, B))",
+   "L4 = SQRT(MUL(A, B))",
+   "L5 = L3(A, SIN(B))"
+  ],
+  "solve_rate": 0.7,
+  "mean_cost": 1296.25
+ },
+ {
+  "round": 3,
+  "arm": "random",
+  "macros": [
+   "R1 = NEG(LOG(A))",
+   "R2 = MUL(A, SUB(B, SQ(A)))",
+   "R3 = DIV(A, SIN(B))",
+   "R4 = COS(R3(DIV(B, B), A))",
+   "R5 = SIN(LOG(R1(A)))",
+   "R6 = SUB(A, SIN(NEG(A)))",
+   "R7 = SUB(A, SIN(A))",
+   "R8 = R4(B, SIN(ADD(A, B)))",
+   "R9 = SUB(R4(B, B), A)"
+  ],
+  "solve_rate": 0.4,
+  "mean_cost": 2092.5
+ }
+]
